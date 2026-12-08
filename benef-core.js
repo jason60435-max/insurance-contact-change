@@ -45,21 +45,24 @@
     const d = String(p || "").replace(/\D/g, "");
     return d.length === 10 && d.startsWith("09") ? `${d.slice(0, 4)}-${d.slice(4, 7)}-${d.slice(7)}` : String(p || "").trim();
   };
-  const nat = (b) => (b.國籍 && b.國籍 !== "中華民國") ? (b.國籍其他 || b.國籍) : "中華民國";
+  const HEIR = "法定繼承人";
+  const nat = (b) => b.法定繼承人 ? "" : (b.國籍 && b.國籍 !== "中華民國") ? (b.國籍其他 || b.國籍) : "中華民國";
+  /* 保單號碼：可多張（陣列或以、分隔） */
+  const pols = (e) => (Array.isArray(e.保單號碼) ? e.保單號碼 : String(e.保單號碼 || "").split(/[、,，;；\n]+/)).map((x) => String(x).trim()).filter(Boolean);
   const splitZip = (a) => { const m = String(a || "").trim().match(/^(\d{3,6})\s*(.*)$/); return m ? [m[1], m[2]] : ["", String(a || "").trim()]; };
 
   /* 一組受益人的分配：均分 / 順位（同順位多人才填比例） */
   function alloc(g) {
     const bs = g.受益人 || [], n = bs.length;
-    const blank = bs.map(() => ({ 順位: "", 比例: "" }));
-    if (n <= 1) return { mode: "", rows: blank };
-    if (g.方式 !== "順位") return { mode: "均分", rows: blank };
+    if (!n) return { mode: "", rows: [] };
+    if (n === 1) return { mode: "比例", rows: [{ 順位: "", 比例: "100" }] }; // 只有一人：表單有比例欄就填 100%
+    if (g.方式 !== "順位") return { mode: "均分", rows: bs.map(() => ({ 順位: "", 比例: "" })) };
     const cnt = {};
     bs.forEach((b) => (cnt[b.順位] = (cnt[b.順位] || 0) + 1));
     const multi = Object.keys(cnt).length > 1;
-    const rows = bs.map((b) => ({ 順位: multi ? String(b.順位) : "", 比例: cnt[b.順位] >= 2 ? String(b.比例 ?? "") : "" }));
-    const usePct = rows.some((r) => r.比例);
-    return { mode: multi ? "順位" : usePct ? "比例" : "均分", rows };
+    // 同順位只有一人 → 100%
+    const rows = bs.map((b) => ({ 順位: multi ? String(b.順位) : "", 比例: cnt[b.順位] >= 2 ? String(b.比例 ?? "") : "100" }));
+    return { mode: multi ? "順位" : "比例", rows };
   }
   const rankPct = (r) => [r.順位 ? `順位${r.順位}` : "", r.比例 ? `${r.比例}%` : ""].filter(Boolean).join(" ");
 
@@ -75,6 +78,7 @@
       if (!(g.種類 || []).length) warn.push(`${tag}：沒有勾選保險金種類`);
       if (!(g.受益人 || []).length) warn.push(`${tag}：還沒有受益人`);
       (g.受益人 || []).forEach((b, i) => {
+        if (b.法定繼承人) return;
         const nm = b.姓名 || `第 ${i + 1} 位`;
         if (!b.姓名) warn.push(`${tag}：第 ${i + 1} 位沒有姓名`);
         const bid = String(b.身分證字號 || "").trim().toUpperCase();
@@ -129,6 +133,7 @@
   }
 
   function benefLine(b, r, kinds, withBank) {
+    if (b.法定繼承人) return [HEIR, rankPct(r)].filter(Boolean).join(" ");
     const bt = parseBirth(b.生日);
     const parts = [b.姓名, String(b.身分證字號 || "").toUpperCase(), bt ? fmtBirth(bt, "斜線") : "", nat(b), b.關係, rankPct(r),
       b.地址 ? `地址:${b.地址}` : "", b.電話 ? `電話:${fmtMobile(b.電話)}` : ""];
@@ -201,6 +206,8 @@
   }
 
   function rowValues(b, r, CL, withBank) {
+    if (b.法定繼承人)
+      return { 姓名: HEIR, 關係: HEIR, 法定繼承人勾: true, 順位: r.順位, 比例: r.比例, 順位比例: rankPct(r), 勾順位: !!r.順位, 勾比例: !!r.比例 };
     const bt = parseBirth(b.生日), v = {};
     v.姓名 = b.姓名 || "";
     v.身分證 = String(b.身分證字號 || "").trim().toUpperCase();
@@ -222,46 +229,26 @@
     return v;
   }
 
-  /* ---------- 國泰附件：受益人聯絡電話、住(居)所地址 ---------- */
-  async function addCathayAttachment(PDFLib, doc, font, color, cs, entry) {
-    const page = doc.addPage([595.32, 841.92]), H = 841.92, black = PDFLib.rgb(0, 0, 0);
-    const t = (s, x, y, sz, c = black) => page.drawText(String(s), { x, y: H - y, size: sz, font, color: c });
-    const fitW = (s, sz, w) => { while (sz > 5 && font.widthOfTextAtSize(String(s), sz) > w) sz -= 0.25; return sz; };
-    t("國泰人壽　保險契約內容變更申請書附件", 150, 60, 14);
-    t("受益人聯絡電話、住(居)所地址", 205, 82, 13);
-    t("保單號碼：", 40, 115, 10.5); t(entry.保單號碼 || "", 95, 115, 10.5, color);
-    t("要保人：", 300, 115, 10.5); t((cs.要保人 || {}).姓名 || "", 345, 115, 10.5, color);
-    let y = 140;
-    page.drawLine({ start: { x: 36, y: H - y }, end: { x: 559, y: H - y }, thickness: 0.8, color: black });
-    const cols = [["序", 36, 22], ["姓名", 58, 80], ["身分證字號", 138, 80], ["出生日期", 218, 66], ["國籍", 284, 60], ["關係", 344, 60], ["順位／比例", 404, 155]];
-    y += 14; cols.forEach(([n, x]) => t(n, x + 2, y, 9)); y += 6;
-    page.drawLine({ start: { x: 36, y: H - y }, end: { x: 559, y: H - y }, thickness: 0.5, color: black });
-    let seq = 0;
-    for (const g of cs.受益人組 || []) {
-      const al = alloc(g), kinds = (g.種類 || []).map((k) => KIND_NAME[k]).join("、");
-      if (y < 760) { y += 17; t(`【${kinds}保險金受益人】${al.mode === "均分" ? "（均分）" : ""}`, 40, y, 10, color); y += 2; }
-      (g.受益人 || []).forEach((b, j) => {
-        seq++;
-        if (y > 760) return;
-        const bt = parseBirth(b.生日);
-        const vals = [String(seq), b.姓名 || "", String(b.身分證字號 || "").toUpperCase(), bt ? fmtBirth(bt, "斜線") : (b.生日 || ""), nat(b), b.關係 || "", rankPct(al.rows[j])];
-        y += 15;
-        cols.forEach(([n, x, w], i) => t(vals[i], x + 2, y, fitW(vals[i], 9.5, w - 4), color));
-        y += 14;
-        t("住(居)所地址：", 58, y, 9); t(b.地址 || "", 122, y, fitW(b.地址 || "", 9.5, 290), color);
-        t("聯絡電話：", 420, y, 9); t(fmtMobile(b.電話), 465, y, 9.5, color);
-        if (LIVE.some((k) => (g.種類 || []).includes(k)) && (b.銀行 || b.帳號)) {
-          y += 13; const acct = [b.銀行, b.分行, b.帳號].filter(Boolean).join("　");
-          t("匯款帳戶：", 58, y, 9); t(acct, 105, y, fitW(acct, 9.5, 450), color);
-        }
-        if (b.原因) { y += 13; t("指定原因：", 58, y, 9); t(b.原因, 105, y, fitW(b.原因, 9.5, 450), color); }
-        y += 7;
-        page.drawLine({ start: { x: 36, y: H - y }, end: { x: 559, y: H - y }, thickness: 0.3, color: black });
-      });
+  /* ---------- 附件（國泰「受益人聯絡電話、住(居)所地址填寫附件」）：填超過表格列數的受益人 ---------- */
+  async function fillAttachment(PDFLib, fontkit, bytes, fontBytes, CL, over, pl, reason, color) {
+    const ad = await PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+    ad.registerFontkit(fontkit);
+    const font = await ad.embedFont(fontBytes, { subset: true });
+    const P = painter(PDFLib, ad, font, color), A = CL.附件;
+    P.draw(A.欄位.保單號碼, pl.join("、"), "附件保單號碼");
+    if (reason) P.draw(A.欄位.變更理由, reason, "附件變更理由");
+    let i = 0, skipped = 0;
+    for (const o of over) for (const j of o.list) {
+      const spec = A.列[i];
+      if (!spec) { skipped++; continue; }
+      i++;
+      const b = o.g.受益人[j], rv = rowValues(b, o.al.rows[j], CL, false);
+      if (spec.郵遞區號) { const [z, rest] = splitZip(rv.地址); rv.郵遞區號 = z; rv.地址 = rest; }
+      for (const k of o.kinds) if (spec.種類勾[k]) P.draw(spec.種類勾[k], true);
+      for (const [k, sp2] of Object.entries(spec)) if (k !== "種類勾") P.draw(sp2, rv[k], `附件${b.姓名 || ""}的${k}`);
     }
-    t("本附件為同一保單之契約內容變更申請書附件，與申請書併同送件。", 40, Math.min(y + 28, 790), 9);
-    t("要保人簽名：______________________", 300, Math.min(y + 60, 815), 10.5);
-    return seq;
+    if (skipped) P.warn.push(`附件只有 ${A.列.length} 列，還有 ${skipped} 位放不下，請再附一張附件`);
+    return { doc: ad, warn: P.warn };
   }
 
   /* ---------- 國泰委託書 ---------- */
@@ -273,7 +260,7 @@
     const who = cs.要保人 || {}, sp = cs.業務員 || {};
     const kinds = [...new Set((cs.受益人組 || []).flatMap((g) => g.種類 || []))].map((k) => KIND_NAME[k]);
     const v = {
-      公司: AGENCY.名稱.replace("股份有限公司", "\n股份有限公司"), 業務員姓名: sp.姓名 || "", 保單號碼: entry.保單號碼 || "",
+      公司: AGENCY.名稱.replace("股份有限公司", "\n股份有限公司"), 業務員姓名: sp.姓名 || "", 保單號碼: pols(entry).join("、"),
       申請項目: `受益人變更（${kinds.join("、")}保險金受益人）`,
       委託人身分證: String(who.身分證字號 || "").toUpperCase(), 委託人住址: who.地址 || "", 委託人電話: fmtMobile(who.電話),
       受託人登錄字號: sp.登錄字號 || "", 受託人住址: AGENCY.地址, 受託人電話: fmtMobile(sp.電話), 送件單位地址: AGENCY.地址,
@@ -287,7 +274,7 @@
 
   /* ---------- 填一家 ---------- */
   async function fillOne(cs, entry, L, deps) {
-    const { PDFLib, fontkit, formBytes, fontBytes, authBytes } = deps;
+    const { PDFLib, fontkit, formBytes, fontBytes, authBytes, attachBytes } = deps;
     const key = ALIASES[String(entry.公司 || "").trim()];
     if (!key || !L.公司[key]) throw new Error(`不認得的保險公司「${entry.公司}」`);
     const CL = L.公司[key], F = CL.欄位;
@@ -302,11 +289,19 @@
     const allKinds = new Set(groups.flatMap((g) => g.種類 || []));
 
     /* 表頭與固定欄位 */
+    const pl = pols(entry);
+    let extraPol = [];
     const v = {
-      保單號碼: entry.保單號碼 || "", 要保人姓名: who.姓名 || "", 要保人身分證: String(who.身分證字號 || "").trim().toUpperCase(),
+      保單號碼: pl[0] || "", 要保人姓名: who.姓名 || "", 要保人身分證: String(who.身分證字號 || "").trim().toUpperCase(),
       被保險人: entry.被保險人 || "",
     };
     for (const k of Object.keys(F)) if (k.startsWith("勾.") && !k.startsWith("勾.直系") && k !== "勾.其他") v[k] = true;
+    if (pl.length > 1 && F.保單號碼) {
+      const ps = F.保單號碼, joined = pl.join("、");
+      // 文字欄位：放得下（字 ≥ 7）就全部寫在保單號碼欄；格子欄位或放不下 → 第 2 張起寫到其他欄
+      if (ps.t === "文字" && P.fit(joined, ps.字, ps.x1 - ps.x0, 7)[1] <= ps.x1 - ps.x0 + 0.5) v.保單號碼 = joined;
+      else extraPol = pl.slice(1);
+    }
     if (CL.合作) {
       v["業務員.登錄字號"] = String(sp.登錄字號 || "").trim();
       v["業務員.電話"] = fmtMobile(sp.電話);
@@ -332,6 +327,7 @@
       if (!s.不分配 && p.al.mode === "均分") rv.均分 = true;
       if (s.逐列種類) for (const k of p.kinds) draw0(spec.種類勾?.[k], true);
       if (spec.種類勾 && spec.種類勾.t) draw0(spec.種類勾, true);
+      if (rv.法定繼承人勾 && spec.法定繼承人勾) { rv.姓名 = ""; rv.關係 = ""; } // 表單有法定繼承人勾選框就直接勾
       for (const [k, sp2] of Object.entries(spec)) if (k !== "種類勾") P.draw(sp2, rv[k], `${b.姓名}的${k}`);
     }
     secMeta.forEach((m, i) => {
@@ -343,20 +339,25 @@
     });
     function draw0(spec, val) { if (spec) P.draw(spec, val); }
 
-    /* 超過表格列數 → 其他欄（國泰 → 附件） */
-    let attach = false;
-    if (key === "國泰") {
-      const hasContact = groups.some((g) => (g.受益人 || []).some((b) => b.地址 || b.電話));
-      attach = over.length > 0 || hasContact;
-      if (attach) {
-        v["勾.其他"] = true;
-        const n = groups.reduce((a, g) => a + (g.受益人 || []).length, 0);
-        v.其他 = `受益人變更：受益人共${n}位${over.length ? "（表格不敷使用）" : ""}，聯絡電話、住(居)所地址詳附件`;
-      }
-    } else if (over.length) {
-      const n = over.reduce((a, o) => a + o.list.length, 0);
-      if (!CL.其他) warn.push(`受益人超過表格列數，多出的 ${n} 位這家表單沒有其他欄，請另紙補充`);
-      else { v.其他 = overText(over); v["勾.其他"] = true; warn.push(`受益人超過表格列數，多出的 ${n} 位寫在「其他」欄，請確認`); }
+    /* 其他欄：其他保單號碼＋超過表格列數的受益人（國泰：超過的受益人填官方附件） */
+    const others = [];
+    if (extraPol.length) others.push(`其他保單號碼：${extraPol.join("、")}`);
+    let attachDoc = null;
+    const nOver = over.reduce((a, o) => a + o.list.length, 0);
+    if (nOver && CL.附件) {
+      if (!attachBytes) throw new Error(`${CL.全名}附件檔案沒有載入`);
+      attachDoc = await fillAttachment(PDFLib, fontkit, attachBytes, fontBytes, CL, over, pl, v.原因, color);
+      warn.push(...attachDoc.warn);
+      const nAll = groups.reduce((a, g) => a + (g.受益人 || []).length, 0);
+      others.push(`受益人變更：共${nAll}位，表格不敷使用，其餘${nOver}位詳「受益人聯絡電話、住(居)所地址填寫附件」`);
+      warn.push(`受益人超過表格列數，多出的 ${nOver} 位填在附件「受益人聯絡電話、住(居)所地址填寫附件」`);
+    } else if (nOver) {
+      others.push(overText(over));
+      warn.push(CL.其他 ? `受益人超過表格列數，多出的 ${nOver} 位寫在「其他」欄，請確認` : `受益人超過表格列數，多出的 ${nOver} 位這家表單沒有其他欄，請另紙補充`);
+    }
+    if (others.length) {
+      if (CL.其他) { v.其他 = others.join("；"); v["勾.其他"] = true; }
+      if (extraPol.length) warn.push(CL.其他 ? `保單號碼欄只放得下一張，第 2 張起寫在「其他」欄` : `保單號碼欄只放得下一張，其他保單請另紙補充`);
     }
     for (const [k, spec] of Object.entries(F)) P.draw(spec, v[k], k);
     if (CL.其他 && v.其他) P.draw(CL.其他, v.其他, "其他欄");
@@ -367,9 +368,8 @@
     if (CL.生存類頁 && !allKinds.has("身故") && key === "富邦") keepPages = keepPages.filter((p) => p !== 6);
     if (CL.其他頁 && v.其他 && !keepPages.includes(CL.其他頁)) keepPages = [...keepPages, CL.其他頁].sort((x, y) => x - y);
     const keep = new Set(keepPages.map((p) => p - 1));
-    const n0 = P.pages.length;
-    if (attach) await addCathayAttachment(PDFLib, doc, font, color, cs, entry);
-    for (let i = n0 - 1; i >= 0; i--) if (!keep.has(i)) doc.removePage(i);
+    for (let i = P.pages.length - 1; i >= 0; i--) if (!keep.has(i)) doc.removePage(i);
+    if (attachDoc) { const [pg] = await doc.copyPages(attachDoc.doc, [0]); doc.addPage(pg); }
 
     /* 國泰：原國寶／幸福保單 → 合併委託書 */
     if (key === "國泰" && entry.原國寶幸福) {
@@ -380,7 +380,7 @@
       warn.push(...A.warn);
     }
 
-    if (!entry.保單號碼) warn.unshift("沒有填保單號碼");
+    if (!pl.length) warn.unshift("沒有填保單號碼");
     if (["凱基", "富邦", "安達"].includes(key) && !entry.被保險人) warn.push("沒有填被保險人姓名");
     const bytes = await doc.save();
     const filename = entry.檔名 || `${who.姓名 || "要保人"}-${CL.全名}-${cs.日期 || rocToday()}受益人變更.pdf`;

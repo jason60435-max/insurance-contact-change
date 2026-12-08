@@ -199,12 +199,12 @@ const RELS = ["配偶","子女","父母","祖父母","孫子女","兄弟姊妹",
 const CO = [
  {k:"台灣",n:"台灣人壽",p:"3–5 頁"},{k:"凱基",n:"凱基人壽",p:"3 頁",ins:1},{k:"富邦",n:"富邦人壽",p:"3–4 頁",ins:1},
  {k:"安達",n:"安達人壽",p:"2 頁",ins:1},{k:"友邦",n:"友邦人壽",p:"3 頁"},{k:"遠雄",n:"遠雄人壽",p:"3 頁"},{k:"全球",n:"全球人壽",p:"2 頁"},
- {k:"國泰",n:"國泰人壽",p:"2 頁＋附件",x:1}];
+ {k:"國泰",n:"國泰人壽",p:"2 頁（超過 4 位加附件）",x:1}];
 let uid = 0; const nid = () => ++uid;
 
 /* ---------- 狀態 ---------- */
 let groups = [];
-const newBen = (rank) => ({id:nid(), 姓名:"", 生日:"", 身分證字號:"", 關係:"", 關係其他:"", 國籍:"中華民國", 國籍其他:"", 電話:"", 地址:"", 原因:"", Email:"", 銀行:"", 分行:"", 帳號:"", 順位:rank || 1, 比例:"", 待填:false});
+const newBen = (rank) => ({id:nid(), 姓名:"", 生日:"", 身分證字號:"", 關係:"", 關係其他:"", 國籍:"中華民國", 國籍其他:"", 電話:"", 地址:"", 原因:"", Email:"", 銀行:"", 分行:"", 帳號:"", 順位:rank || 1, 比例:"", 待填:false, 法定繼承人:false});
 const newGroup = (kinds) => ({id:nid(), 種類:kinds, 方式:"", 受益人:[]});
 const usedKinds = (except) => new Set(groups.filter((g) => g !== except).flatMap((g) => g.種類));
 const isLive = (g) => g.種類.some((k) => k !== "身故");
@@ -265,13 +265,15 @@ function benHtml(g, b, i) {
  return `<div class="ben" data-b="${b.id}" data-g="${g.id}">
   <div class="ben-head">
    ${g.方式 === "順位" ? `<span class="handle" data-handle="${b.id}" title="按住拖曳調整順位" aria-hidden="true">≡</span>` : ""}
-   <span class="who">${esc(b.姓名) || "受益人 " + (pos + 1)}</span>
+   <span class="who">${b.法定繼承人 ? "法定繼承人" : esc(b.姓名) || "受益人 " + (pos + 1)}</span>
+   <label class="chk" style="font-size:14px;min-height:36px"><input type="checkbox" data-f="法定繼承人" data-b="${b.id}" ${b.法定繼承人 ? "checked" : ""}>法定繼承人</label>
    ${g.方式 === "順位" ? `<label class="f" style="flex-direction:row;align-items:center;gap:6px">順位<select data-f="moveRank" data-b="${b.id}" style="width:auto;min-height:36px;padding:4px 8px">${
      Array.from({length:maxR}, (_, k) => `<option value="${k+1}" ${b.順位===k+1?"selected":""}>第 ${k+1}</option>`).join("")}<option value="new">新順位</option></select></label>` : ""}
    <button type="button" class="link danger" data-act="del" data-b="${b.id}">刪除</button>
   </div>
   <div class="grid">
    ${g.方式 === "順位" && n >= 2 ? `<label class="f">比例（同順位加總 100%）<span class="pct"><input type="number" min="1" max="100" step="1" data-f="比例" data-b="${b.id}" value="${esc(b.比例)}" class="${b.待填 || !b.比例 ? "bad" : ""}">%</span>${b.待填 ? '<span class="badt">順位有變動，請重新輸入</span>' : ""}</label>` : ""}
+   ${b.法定繼承人 ? `<p class="note full" style="margin:0">姓名、關係會填「法定繼承人」，其他欄位留空。</p>` : `
    <label class="f">姓名<input type="text" data-f="姓名" data-b="${b.id}" value="${esc(b.姓名)}"></label>
    <label class="f">生日 <span class="parsed" id="bt-${b.id}">${bt ? `民國${bt.y}年${bt.m}月${bt.d}日` : ""}</span><input type="text" data-f="生日" data-b="${b.id}" value="${esc(b.生日)}" placeholder="75/03/12 或 1986/03/12" inputmode="numeric"></label>
    <label class="f">身分證字號<input type="text" data-f="身分證字號" data-b="${b.id}" value="${esc(b.身分證字號)}" maxlength="10" style="text-transform:uppercase"></label>
@@ -281,12 +283,12 @@ function benHtml(g, b, i) {
    ${b.國籍 === "其他" ? `<label class="f">國籍名稱<input type="text" data-f="國籍其他" data-b="${b.id}" value="${esc(b.國籍其他)}"></label>` : ""}
    <label class="f">電話<input type="tel" data-f="電話" data-b="${b.id}" value="${esc(b.電話)}"></label>
    <label class="f full">地址<input type="text" data-f="地址" data-b="${b.id}" value="${esc(b.地址)}" placeholder="含郵遞區號"></label>
-   <div class="full bar"><button type="button" class="small" data-act="copy" data-b="${b.id}">${pos === 0 ? "複製要保人地址、電話" : "複製前一位地址、電話"}</button></div>
+   <div class="full bar"><button type="button" class="small" data-act="copy" data-b="${b.id}">${ord.slice(0, pos).some((x) => !x.法定繼承人) ? "複製前一位地址、電話" : "複製要保人地址、電話"}</button></div>
    ${showWhy ? `<label class="f full">非配偶／直系血親／法定繼承人，指定原因<input type="text" data-f="原因" data-b="${b.id}" value="${esc(b.原因)}" placeholder="例如 無其他親屬"></label>` : ""}
    ${isLive(g) ? `<label class="f">匯款銀行<input type="text" data-f="銀行" data-b="${b.id}" value="${esc(b.銀行)}"></label>
      <label class="f">分行<input type="text" data-f="分行" data-b="${b.id}" value="${esc(b.分行)}"></label>
      <label class="f">帳號<input type="text" data-f="帳號" data-b="${b.id}" value="${esc(b.帳號)}" inputmode="numeric"></label>` : ""}
-   <label class="f">E-mail <small>凱基用</small><input type="email" data-f="Email" data-b="${b.id}" value="${esc(b.Email)}" style="text-transform:none"></label>
+   <label class="f">E-mail <small>凱基用</small><input type="email" data-f="Email" data-b="${b.id}" value="${esc(b.Email)}" style="text-transform:none"></label>`}
   </div>
  </div>`;
 }
@@ -332,7 +334,7 @@ function moveTo(g, b, target, beforeId) {
 
 /* ---------- 事件 ---------- */
 $("groups").addEventListener("input", (e) => {
- const t = e.target, f = t.dataset.f; if (!f || !t.dataset.b || f === "moveRank") return;
+ const t = e.target, f = t.dataset.f; if (!f || !t.dataset.b || f === "moveRank" || f === "法定繼承人") return;
  const [g, b] = findBen(t.dataset.b); if (!b) return;
  b[f] = f === "身分證字號" ? t.value.toUpperCase().trim() : t.value;
  if (f === "比例") { b.待填 = false; t.classList.toggle("bad", !t.value); updateSums(g); }
@@ -349,6 +351,7 @@ $("groups").addEventListener("change", (e) => {
  }
  const f = t.dataset.f; if (!f) return;
  const [g, b] = findBen(t.dataset.b); if (!b) return;
+ if (f === "法定繼承人") { b.法定繼承人 = t.checked; renderGroups(); return; }
  if (f === "關係" || f === "國籍") { b[f] = t.value; if (f === "關係" && t.value !== "其他") b.關係其他 = ""; renderGroups(); return; }
  if (f === "moveRank") { moveTo(g, b, t.value === "new" ? {newRank: Math.max(...g.受益人.map((x) => x.順位)) + 1} : {rank: +t.value}); renderGroups(); }
 });
@@ -377,7 +380,8 @@ $("groups").addEventListener("click", (e) => {
  } else if (act === "copy") {
   const [g, b] = findBen(t.dataset.b);
   const ord = ordered(g), pos = ord.indexOf(b);
-  const src = pos === 0 ? {地址: $("paddr").value.trim(), 電話: $("ptel").value.trim()} : ord[pos - 1];
+  const prev = ord.slice(0, pos).reverse().find((x) => !x.法定繼承人);
+  const src = !prev ? {地址: $("paddr").value.trim(), 電話: $("ptel").value.trim()} : prev;
   if (!src.地址 && !src.電話) { $("status").textContent = pos === 0 ? "要保人的住址、電話還沒填。" : "前一位沒有地址、電話可以複製。"; return; }
   b.地址 = src.地址 || ""; b.電話 = src.電話 || "";
   const card = t.closest(".ben");
@@ -442,15 +446,28 @@ const coHtml = (c) => `
  <div class="co" id="co-${c.k}">
   <div class="co-head"><label class="chk"><input type="checkbox" data-k="${c.k}" data-c="on">${c.n}</label><span class="pages">${c.p}</span></div>
   <div class="co-body">
-   <label class="f">保單號碼<input type="text" data-k="${c.k}" data-c="pol"></label>
+   <div class="f" style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;color:var(--mute)">保單號碼</span>
+    <div class="pols" data-k="${c.k}"><input type="text" data-k="${c.k}" data-c="pol" aria-label="${c.n}保單號碼"></div>
+    <button type="button" class="link" data-addpol="${c.k}" style="align-self:flex-start">＋ 另一張保單</button></div>
    <label class="f">被保險人${c.ins ? "" : "（表單無此欄）"}<input type="text" data-k="${c.k}" data-c="ins" ${c.ins ? "" : "disabled"}></label>
    ${c.k === "國泰" ? `<label class="chk full" style="grid-column:1/-1"><input type="checkbox" data-k="國泰" data-c="gb">原國寶／幸福保單（加附「保經代專用委託書」）</label>
-   <p class="note" style="grid-column:1/-1;margin:0">國泰表格每種保險金只有一列，受益人聯絡電話、地址與多出的受益人會印在附件「受益人聯絡電話、住(居)所地址」。</p>` : ""}
+   <p class="note" style="grid-column:1/-1;margin:0">國泰表格四列共用：只勾要變更的保險金種類，受益人從第一列依序往下填；超過 4 位才加附「受益人聯絡電話、住(居)所地址填寫附件」。</p>` : ""}
   </div>
  </div>`;
 $("cos").innerHTML = CO.filter((c) => !c.x).map(coHtml).join("");
 $("cosX").innerHTML = CO.filter((c) => c.x).map(coHtml).join("");
 const cf = (k, f) => document.querySelector(`[data-k="${k}"][data-c="${f}"]`);
+const polInputs = (k) => [...document.querySelectorAll(`.pols[data-k="${k}"] input`)];
+function setPols(k, list) {
+ const box = document.querySelector(`.pols[data-k="${k}"]`);
+ const vals = list.length ? list : [""];
+ box.innerHTML = vals.map((v, i) => `<div class="bar" style="flex-wrap:nowrap"><input type="text" data-k="${k}" data-c="pol" value="${esc(v)}" aria-label="保單號碼 ${i + 1}">${i ? `<button type="button" class="link danger" data-delpol="${k}" data-i="${i}">刪除</button>` : ""}</div>`).join("");
+}
+document.addEventListener("click", (e) => {
+ const a = e.target.closest("[data-addpol]"), d = e.target.closest("[data-delpol]");
+ if (a) { const k = a.dataset.addpol, vs = polInputs(k).map((x) => x.value); setPols(k, [...vs, ""]); polInputs(k).at(-1).focus(); }
+ if (d) { const k = d.dataset.delpol, vs = polInputs(k).map((x) => x.value); vs.splice(+d.dataset.i, 1); setPols(k, vs); }
+});
 document.querySelectorAll('[data-c="on"]').forEach((el) => el.addEventListener("change", () => { $("co-" + el.dataset.k).classList.toggle("on", el.checked); precheckSoon(); }));
 
 /* ---------- 畫面 <-> 資料 ---------- */
@@ -460,14 +477,16 @@ function toCase() {
   要保人: {姓名: g("name"), 身分證字號: g("idno").toUpperCase(), 地址: g("paddr"), 電話: g("ptel")},
   業務員: {姓名: g("spName"), 登錄字號: g("spNo"), 電話: g("spTel"), Email: g("spMail")},
   受益人組: groups.map((gr) => ({種類: gr.種類.slice(), 方式: gr.方式 || "均分",
-   受益人: ordered(gr).map((b) => ({姓名: b.姓名.trim(), 生日: b.生日.trim(), 身分證字號: b.身分證字號.trim(), 關係: relOf(b).trim(),
+   受益人: ordered(gr).map((b) => b.法定繼承人 ? {法定繼承人: true, 姓名: "法定繼承人", 關係: "法定繼承人",
+    ...(gr.方式 === "順位" ? {順位: b.順位, 比例: rankCount(gr, b.順位) >= 2 ? (b.比例 === "" ? "" : Number(b.比例)) : 100} : {})} : ({姓名: b.姓名.trim(), 生日: b.生日.trim(), 身分證字號: b.身分證字號.trim(), 關係: relOf(b).trim(),
     國籍: b.國籍, 國籍其他: b.國籍其他.trim(), 電話: b.電話.trim(), 地址: b.地址.trim(), 原因: b.原因.trim(), Email: b.Email.trim(),
     ...(isLive(gr) ? {銀行: b.銀行.trim(), 分行: b.分行.trim(), 帳號: b.帳號.trim()} : {}),
     ...(gr.方式 === "順位" ? {順位: b.順位, 比例: rankCount(gr, b.順位) >= 2 ? (b.比例 === "" ? "" : Number(b.比例)) : 100} : {})}))})),
   保單: []};
  for (const c of CO) {
   if (!cf(c.k, "on").checked) continue;
-  const e = {公司: c.k, 保單號碼: cf(c.k, "pol").value.trim()};
+  const ps = polInputs(c.k).map((x) => x.value.trim()).filter(Boolean);
+  const e = {公司: c.k, 保單號碼: ps.length > 1 ? ps : (ps[0] || "")};
   if (c.ins) e.被保險人 = cf(c.k, "ins").value.trim();
   if (c.k === "國泰") e.原國寶幸福 = cf("國泰", "gb").checked;
   cs.保單.push(e);
@@ -483,7 +502,8 @@ function fromCase(cs) {
   const g = newGroup((gr.種類 || []).filter((k) => BC.KINDS.includes(k)));
   g.方式 = gr.方式 === "順位" ? "順位" : "均分";
   g.受益人 = (gr.受益人 || []).map((b, i) => {
-   const nb = Object.assign(newBen(b.順位 || i + 1), b, {id: nid()});
+   const nb = Object.assign(newBen(b.順位 || i + 1), b, {id: nid(), 法定繼承人: !!b.法定繼承人});
+   if (nb.法定繼承人) { nb.姓名 = ""; nb.關係 = ""; }
    if (b.關係 && !RELS.includes(b.關係)) { nb.關係 = "其他"; nb.關係其他 = b.關係; }
    nb.國籍 = b.國籍 && b.國籍 !== "中華民國" ? "其他" : "中華民國";
    if (b.國籍 && b.國籍 !== "中華民國" && b.國籍 !== "其他" && !b.國籍其他) nb.國籍其他 = b.國籍;
@@ -498,7 +518,7 @@ function fromCase(cs) {
  for (const e of cs.保單 || []) {
   const k = BC.ALIASES[e.公司]; if (!k || !cf(k, "on")) continue;
   cf(k, "on").checked = true; $("co-" + k).classList.add("on");
-  cf(k, "pol").value = e.保單號碼 || "";
+  setPols(k, Array.isArray(e.保單號碼) ? e.保單號碼 : String(e.保單號碼 || "").split(/[、,，]+/).map((x) => x.trim()).filter(Boolean));
   if (cf(k, "ins") && !cf(k, "ins").disabled) cf(k, "ins").value = e.被保險人 || "";
   if (k === "國泰") cf(k, "gb").checked = !!e.原國寶幸福;
  }
@@ -518,7 +538,7 @@ function clearForm(render = true) {
  groups = [newGroup(["身故"])];
  for (const c of CO) {
   cf(c.k, "on").checked = false; $("co-" + c.k).classList.remove("on");
-  cf(c.k, "pol").value = ""; if (cf(c.k, "ins")) cf(c.k, "ins").value = "";
+  setPols(c.k, []); if (cf(c.k, "ins")) cf(c.k, "ins").value = "";
   if (c.k === "國泰") cf(c.k, "gb").checked = false;
  }
  if (render) renderGroups();
@@ -580,8 +600,9 @@ $("f").addEventListener("submit", async (ev) => {
   const out = [];
   for (const e of cs.保單) {
    const CL = L.公司[BC.ALIASES[e.公司]];
-   const [formBytes, authBytes] = await Promise.all([getBytes(CL.表單), CL.委託書 && e.原國寶幸福 ? getBytes(CL.委託書) : null]);
-   const r = await BC.fillOne(cs, e, L, {PDFLib, fontkit, formBytes: formBytes.slice(0), fontBytes: fontBytes.slice(0), authBytes: authBytes ? authBytes.slice(0) : null});
+   const [formBytes, authBytes, attachBytes] = await Promise.all([getBytes(CL.表單), CL.委託書 && e.原國寶幸福 ? getBytes(CL.委託書) : null, CL.附件 ? getBytes(CL.附件.表單) : null]);
+   const r = await BC.fillOne(cs, e, L, {PDFLib, fontkit, formBytes: formBytes.slice(0), fontBytes: fontBytes.slice(0),
+    authBytes: authBytes ? authBytes.slice(0) : null, attachBytes: attachBytes ? attachBytes.slice(0) : null});
    out.push(r);
   }
   results = out; cur = 0;
