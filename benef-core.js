@@ -20,7 +20,7 @@
     "祖父母", "祖父", "祖母", "外祖父", "外祖母", "孫子女", "孫子", "孫女", "外孫", "外孫女", "兄弟姊妹", "兄", "弟", "姊", "妹", "法定繼承人"];
   const isDirect = (rel) => !rel || DIRECT.includes(String(rel).trim());
 
-  const AGENCY = { 名稱: "詮國保險經紀人股份有限公司", 地址: "320桃園市中壢區新興路102巷12號3樓" };
+  const AGENCY = { 名稱: "詮國保險經紀人股份有限公司", 簡稱: "詮國", 地址: "320桃園市中壢區新興路102巷12號3樓" };
 
   /* ---------- 資料整理 ---------- */
   function parseBirth(s) {
@@ -260,15 +260,16 @@
     const who = cs.要保人 || {}, sp = cs.業務員 || {};
     const kinds = [...new Set((cs.受益人組 || []).flatMap((g) => g.種類 || []))].map((k) => KIND_NAME[k]);
     const v = {
-      公司: AGENCY.名稱.replace("股份有限公司", "\n股份有限公司"), 業務員姓名: sp.姓名 || "", 保單號碼: pols(entry).join("、"),
+      公司: AGENCY.簡稱, 業務員姓名: sp.姓名 || "", 保單號碼: pols(entry).join("、"),
       申請項目: `受益人變更（${kinds.join("、")}保險金受益人）`,
       委託人身分證: String(who.身分證字號 || "").toUpperCase(), 委託人住址: who.地址 || "", 委託人電話: fmtMobile(who.電話),
-      受託人登錄字號: sp.登錄字號 || "", 受託人住址: AGENCY.地址, 受託人電話: fmtMobile(sp.電話), 送件單位地址: AGENCY.地址,
+      受託人登錄字號: sp.登錄字號 || "", 受託人住址: sp.地址 || "", 受託人電話: fmtMobile(sp.電話), 送件單位地址: AGENCY.地址,
     };
     for (const [k, spec] of Object.entries(F)) P.draw(spec, v[k], k);
     const w = P.warn;
     if (!who.地址 || !who.電話) w.push("國泰委託書：要保人（委託人）住址或電話沒填，請補上");
     if (!sp.姓名) w.push("國泰委託書：業務員姓名沒填");
+    if (!sp.地址) w.push("國泰委託書：業務員個人住址沒填（受託人住址不可用公司地址）");
     return { doc: ad, warn: w };
   }
 

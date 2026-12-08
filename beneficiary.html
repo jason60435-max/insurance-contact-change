@@ -142,6 +142,7 @@ input[type=file]{display:none}
    <label class="f">登錄字號<input type="text" id="spNo" inputmode="numeric"></label>
    <label class="f">聯絡電話<input type="tel" id="spTel"></label>
    <label class="f">E-mail<input type="email" id="spMail" style="text-transform:none"></label>
+   <label class="f full">個人住址 <small>國泰委託書「受託人住址」用，不可填公司地址</small><input type="text" id="spAddr"></label>
   </div>
   <p class="note">單位代號依各保險公司自動帶入，不用填。</p>
  </section>
@@ -513,7 +514,7 @@ function toCase() {
  const g = (id) => $(id).value.trim();
  const cs = {
   要保人: {姓名: g("name"), 身分證字號: g("idno").toUpperCase(), 地址: g("paddr"), 電話: g("ptel")},
-  業務員: {姓名: g("spName"), 登錄字號: g("spNo"), 電話: g("spTel"), Email: g("spMail")},
+  業務員: {姓名: g("spName"), 登錄字號: g("spNo"), 電話: g("spTel"), Email: g("spMail"), 地址: g("spAddr")},
   受益人組: groups.map((gr) => ({種類: gr.種類.slice(), 方式: gr.方式 || "均分",
    受益人: ordered(gr).map((b) => b.法定繼承人 ? {法定繼承人: true, 姓名: "法定繼承人", 關係: "法定繼承人",
     ...(gr.方式 === "順位" ? {順位: b.順位, 比例: rankCount(gr, b.順位) >= 2 ? (b.比例 === "" ? "" : Number(b.比例)) : 100} : {})} : ({姓名: b.姓名.trim(), 生日: b.生日.trim(), 身分證字號: b.身分證字號.trim(), 關係: relOf(b).trim(),
@@ -553,7 +554,7 @@ function fromCase(cs) {
  clearForm(false);
  const w = cs.要保人 || {}, sp = cs.業務員;
  $("name").value = w.姓名 || ""; $("idno").value = w.身分證字號 || ""; $("paddr").value = w.地址 || ""; $("ptel").value = w.電話 || "";
- if (sp) { $("spName").value = sp.姓名 || ""; $("spNo").value = sp.登錄字號 || ""; $("spTel").value = sp.電話 || ""; $("spMail").value = sp.Email || ""; saveSp(); }
+ if (sp) { $("spName").value = sp.姓名 || ""; $("spNo").value = sp.登錄字號 || ""; $("spTel").value = sp.電話 || ""; $("spMail").value = sp.Email || ""; $("spAddr").value = sp.地址 || ""; saveSp(); }
  groups = (cs.受益人組 || []).map((gr) => {
   const g = newGroup((gr.種類 || []).filter((k) => BC.KINDS.includes(k)));
   g.方式 = gr.方式 === "順位" ? "順位" : "均分";
@@ -598,14 +599,14 @@ function fromCase(cs) {
  renderGroups();
 }
 const SPK = "受益人變更.業務員", OLD = "個資修改.業務員";
-function saveSp() { try { localStorage.setItem(SPK, JSON.stringify({name:$("spName").value, no:$("spNo").value, tel:$("spTel").value, mail:$("spMail").value})); } catch (e) {} }
+function saveSp() { try { localStorage.setItem(SPK, JSON.stringify({name:$("spName").value, no:$("spNo").value, tel:$("spTel").value, mail:$("spMail").value, addr:$("spAddr").value})); } catch (e) {} }
 function loadSp() {
  try {
   const d = JSON.parse(localStorage.getItem(SPK) || "null") || JSON.parse(localStorage.getItem(OLD) || "null");
-  if (d) { $("spName").value = d.name || ""; $("spNo").value = d.no || ""; $("spTel").value = d.tel || ""; $("spMail").value = d.mail || ""; }
+  if (d) { $("spName").value = d.name || ""; $("spNo").value = d.no || ""; $("spTel").value = d.tel || ""; $("spMail").value = d.mail || ""; $("spAddr").value = d.addr || ""; }
  } catch (e) {}
 }
-["spName","spNo","spTel","spMail"].forEach((id) => $(id).addEventListener("input", saveSp));
+["spName","spNo","spTel","spMail","spAddr"].forEach((id) => $(id).addEventListener("input", saveSp));
 function clearForm(render = true) {
  ["name","idno","paddr","ptel"].forEach((id) => ($(id).value = ""));
  groups = [newGroup(["身故"])];
