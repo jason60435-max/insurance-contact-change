@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>受益人變更申請書</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* 與「個人資料修改申請書」同一套：白紙＋深藍墨字，填寫藍為唯一強調 */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f5f8,#0f1218);--paper:light-dark(#fff,#181c24);--ink:light-dark(#141a2a,#e8ebf2);
+ --mute:light-dark(#5b6378,#9aa3b8);--line:light-dark(#d9dde6,#2c3342);--blue:light-dark(#0033bf,#7aa2ff);
+ --blue-bg:light-dark(#eaf0ff,#1a2546);--warn:light-dark(#9a3b00,#ffb37a);--warn-bg:light-dark(#fff4e8,#33220f);--ok:light-dark(#0b6b3a,#6fd6a0);
+ --soft:light-dark(#f7f8fb,#141821)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+header{padding:22px max(4vw,16px) 6px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0;font-weight:700}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+.sub a{color:var(--blue)}
+.top-actions{display:flex;flex-wrap:wrap;gap:8px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:12px max(4vw,16px) 40px;max-width:1500px;margin:0 auto}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 18px 14px;margin-bottom:16px}
+.card h2{font-size:17px;margin:0 0 12px;font-weight:700;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.card h2 small{font-weight:400;color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px}
+.full{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+input[type=text],input[type=email],input[type=tel],input[type=number],select{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,.chk input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input.bad,select.bad{border-color:var(--warn);background:var(--warn-bg)}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;min-height:36px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.chk.off{color:var(--mute);cursor:default}
+button{font:inherit;font-size:15px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:9px 14px;min-height:44px;cursor:pointer}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700;padding:10px 20px}
+@media(prefers-color-scheme:dark){button.primary{color:#0b1020}}
+button.ghost{border-style:dashed;color:var(--blue);background:transparent}
+button.small{min-height:36px;padding:5px 10px;font-size:14px}
+button.link{border:none;background:none;color:var(--blue);padding:4px 6px;min-height:36px;font-size:14px}
+button.danger{color:var(--warn)}
+button:disabled{opacity:.5;cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.status{font-size:14px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.chip{display:inline-block;background:var(--blue-bg);color:var(--blue);border-radius:6px;padding:1px 8px;font-size:13px}
+.badt{color:var(--warn);font-size:13px}
+.oknote{color:var(--ok);font-size:14px}
+
+/* 受益人組 */
+.grp{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;background:var(--soft)}
+.grp-head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.grp-title{font-weight:700}
+.kinds{display:flex;flex-wrap:wrap;gap:2px 14px;margin-bottom:6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}
+.seg button{border:none;border-radius:0;min-height:40px;padding:6px 16px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff;font-weight:700}
+@media(prefers-color-scheme:dark){.seg button[aria-pressed=true]{color:#0b1020}}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.pick button{min-height:76px;text-align:left;padding:12px 14px;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.pick b{font-size:17px}.pick span{font-size:13px;color:var(--mute)}
+.rank{border:1px solid transparent;border-radius:10px;padding:6px;margin:6px 0;transition:background .12s,border-color .12s}
+.rank-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 4px 6px;font-size:14px}
+.rank-head b{font-size:15px}
+.rank.hover{border-color:var(--blue);background:var(--blue-bg)}
+.newrank{display:none;border:2px dashed var(--line);border-radius:10px;padding:10px;text-align:center;color:var(--mute);font-size:14px;margin:6px 0}
+.dragging-on .newrank{display:block}
+.newrank.hover{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+.ben{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px 8px;margin-bottom:8px;position:relative}
+.ben.ghost{opacity:.35}
+.ben-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.ben-head .who{font-weight:700;flex:1 1 auto}
+.handle{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--line);color:var(--mute);font-size:18px;line-height:1;flex:none}
+.handle:active{cursor:grabbing}
+.drop-line{height:4px;border-radius:2px;background:var(--blue);margin:-2px 0 6px}
+.floating{position:fixed;z-index:50;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:.95;margin:0}
+.pct{display:flex;align-items:center;gap:6px}
+.pct input{width:90px}
+.sum{font-size:13px}
+.sum.ok{color:var(--ok)}.sum.bad{color:var(--warn)}
+.more{grid-column:1/-1}
+.parsed{font-size:12px;color:var(--blue)}
+
+/* 保險公司 */
+.co{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;transition:border-color .15s}
+.co.on{border-color:var(--blue);box-shadow:inset 3px 0 0 var(--blue)}
+.co-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.co-head .chk{font-weight:700;font-size:16px}
+.co-head .pages{color:var(--mute);font-size:13px}
+.co-body{display:none;margin-top:8px;gap:10px 14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.co.on .co-body{display:grid}
+@media(max-width:520px){.co-body{grid-template-columns:minmax(0,1fr)!important}}
+
+/* 預覽 */
+.viewer{position:sticky;top:12px;align-self:start}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.tab{flex:none;padding:7px 12px;min-height:38px;font-size:14px}
+.tab[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;min-height:300px;display:grid;place-items:center}
+.sheet canvas{display:block;width:100%;height:auto}
+.empty{color:#5b6378;padding:40px 20px;text-align:center;font-size:15px;line-height:1.7}
+.pager{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:8px 0;flex-wrap:wrap}
+.warns{margin:8px 0 0;padding:10px 12px;border-radius:8px;background:var(--warn-bg);color:var(--warn);font-size:14px}
+.warns:empty{display:none}
+input[type=file]{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <h1>受益人變更申請書</h1>
+  <p class="sub">受益人只輸入一次，套印到台灣、凱基、富邦、安達、友邦、遠雄、全球、國泰八家申請書。資料只在你的瀏覽器處理，不會上傳。 ｜ <a href="index.html">個人資料修改申請書 →</a></p>
+ </div>
+ <div class="top-actions">
+  <button id="openJson" type="button">開啟填寫資料.json</button>
+  <button id="saveJson" type="button">存成填寫資料.json</button>
+  <button id="sample" type="button">範例</button>
+  <button id="clear" type="button">清除</button>
+  <input id="fileIn" type="file" accept=".json,application/json">
+ </div>
+</header>
+
+<main>
+<form id="f" autocomplete="off" novalidate>
+ <section class="card">
+  <h2>要保人</h2>
+  <div class="grid">
+   <label class="f">姓名<input type="text" id="name"></label>
+   <label class="f">身分證字號<input type="text" id="idno" maxlength="10" style="text-transform:uppercase"></label>
+   <label class="f full">住址 <small>國泰委託書要填；也可複製給受益人</small><input type="text" id="paddr" placeholder="320桃園市中壢區新興路102巷12號3樓"></label>
+   <label class="f">電話<input type="tel" id="ptel" placeholder="0912-345-678"></label>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>業務員 <small>只帶入合作公司；這台電腦會記住；簽名欄一律留空</small></h2>
+  <div class="grid">
+   <label class="f">姓名 <small>國泰委託書用</small><input type="text" id="spName"></label>
+   <label class="f">登錄字號<input type="text" id="spNo" inputmode="numeric"></label>
+   <label class="f">聯絡電話<input type="tel" id="spTel"></label>
+   <label class="f">E-mail<input type="email" id="spMail" style="text-transform:none"></label>
+  </div>
+  <p class="note">單位代號依各保險公司自動帶入，不用填。</p>
+ </section>
+
+ <section class="card">
+  <h2>受益人 <small>同一組受益人可勾多種保險金；不同種類要不同受益人，就新增一組</small></h2>
+  <div id="groups"></div>
+  <button type="button" class="ghost" id="addGroup">＋ 新增一組受益人（給其他保險金種類）</button>
+ </section>
+
+ <section class="card">
+  <h2>要送的保險公司 <small>勾選才會產生</small></h2>
+  <div id="cos"></div>
+ </section>
+
+ <section class="card">
+  <h2>非合作保險公司 <small>不填業務員資料、不帶單位代號</small></h2>
+  <div id="cosX"></div>
+ </section>
+
+ <div class="bar">
+  <button class="primary" id="go" type="submit">產生申請書</button>
+  <span class="status" id="status" aria-live="polite"></span>
+ </div>
+ <div class="warns" id="precheck"></div>
+</form>
+
+<aside class="viewer">
+ <section class="card">
+  <h2>預覽 <small>藍色字是自動填的；日期、簽名留空</small></h2>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="pager" id="pager" hidden>
+   <div class="bar"><button type="button" id="prev">上一頁</button><span id="pageNo" class="status"></span><button type="button" id="next">下一頁</button></div>
+   <div class="bar"><button type="button" id="dlOne">下載這份 PDF</button><button type="button" id="dlAll" class="primary">全部下載（zip）</button></div>
+  </div>
+  <div class="sheet" id="sheet"><div class="empty">填好左邊資料、勾選保險公司，<br>按「產生申請書」就會在這裡看到填好的申請書。</div></div>
+  <div class="warns" id="warns"></div>
+  <p class="note" id="dlNote"></p>
+ </section>
+</aside>
+</main>
+
+<script src="lib/pdf-lib.min.js"></script>
+<script src="lib/fontkit.umd.min.js"></script>
+<script src="lib/jszip.min.js"></script>
+<script src="lib/pdf.min.js"></script>
+<script src="benef-core.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const BC = window.BenefCore;
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KINDS = [["身故","身故"],["生存","生存／還本"],["滿期","滿期"],["祝壽","祝壽"]];
+const RELS = ["配偶","子女","父母","祖父母","孫子女","兄弟姊妹","本人","法定繼承人"];
+const CO = [
+ {k:"台灣",n:"台灣人壽",p:"3–5 頁"},{k:"凱基",n:"凱基人壽",p:"3 頁",ins:1},{k:"富邦",n:"富邦人壽",p:"3–4 頁",ins:1},
+ {k:"安達",n:"安達人壽",p:"2 頁",ins:1},{k:"友邦",n:"友邦人壽",p:"3 頁"},{k:"遠雄",n:"遠雄人壽",p:"3 頁"},{k:"全球",n:"全球人壽",p:"2 頁"},
+ {k:"國泰",n:"國泰人壽",p:"2 頁＋附件",x:1}];
+let uid = 0; const nid = () => ++uid;
+
+/* ---------- 狀態 ---------- */
+let groups = [];
+const newBen = (rank) => ({id:nid(), 姓名:"", 生日:"", 身分證字號:"", 關係:"", 關係其他:"", 國籍:"中華民國", 國籍其他:"", 電話:"", 地址:"", 原因:"", Email:"", 銀行:"", 分行:"", 帳號:"", 順位:rank || 1, 比例:"", 待填:false});
+const newGroup = (kinds) => ({id:nid(), 種類:kinds, 方式:"", 受益人:[]});
+const usedKinds = (except) => new Set(groups.filter((g) => g !== except).flatMap((g) => g.種類));
+const isLive = (g) => g.種類.some((k) => k !== "身故");
+const relOf = (b) => b.關係 === "其他" ? (b.關係其他 || "") : b.關係;
+const ordered = (g) => g.方式 === "順位" ? g.受益人.slice().sort((a, b) => a.順位 - b.順位 || g.受益人.indexOf(a) - g.受益人.indexOf(b)) : g.受益人;
+function normRanks(g) {
+ const rs = [...new Set(g.受益人.map((b) => b.順位))].sort((a, b) => a - b);
+ g.受益人.forEach((b) => (b.順位 = rs.indexOf(b.順位) + 1));
+ g.受益人 = ordered(g);
+}
+const rankCount = (g, r) => g.受益人.filter((b) => b.順位 === r).length;
+
+/* ---------- 繪製受益人組 ---------- */
+function renderGroups() {
+ $("groups").innerHTML = groups.map((g, gi) => groupHtml(g, gi)).join("");
+ $("addGroup").disabled = usedKinds(null).size >= 4;
+ groups.forEach(updateSums);
+ precheck();
+}
+function groupHtml(g, gi) {
+ const used = usedKinds(g);
+ const kinds = KINDS.map(([k, n]) => {
+  const off = used.has(k);
+  return `<label class="chk${off?" off":""}"><input type="checkbox" data-g="${g.id}" data-kind="${k}" ${g.種類.includes(k)?"checked":""} ${off?"disabled":""}>${n}${off?'<small>（在別組）</small>':""}</label>`;
+ }).join("");
+ let body;
+ if (!g.方式) {
+  body = `<p class="note" style="margin-top:4px">先選分配方式：</p>
+   <div class="pick"><button type="button" data-act="mode" data-g="${g.id}" data-v="均分"><b>均分</b><span>受益人平均分配，不用排序號</span></button>
+   <button type="button" data-act="mode" data-g="${g.id}" data-v="順位"><b>順位</b><span>依順位受益；同一順位可放多人並填比例</span></button></div>`;
+ } else {
+  const seg = `<div class="seg" role="group" aria-label="分配方式">${["均分","順位"].map((m) => `<button type="button" data-act="mode" data-g="${g.id}" data-v="${m}" aria-pressed="${g.方式===m}">${m}</button>`).join("")}</div>`;
+  let list = "";
+  if (g.方式 === "均分") list = g.受益人.map((b, i) => benHtml(g, b, i)).join("");
+  else {
+   const ranks = [...new Set(g.受益人.map((b) => b.順位))].sort((a, b) => a - b);
+   list = ranks.map((r) => `<div class="newrank" data-g="${g.id}" data-newrank="${r}">放到這裡：新的第 ${r} 順位（原本的往後移）</div>
+     <div class="rank" data-g="${g.id}" data-rank="${r}"><div class="rank-head"><b>第 ${r} 順位</b><span class="sum" id="sum-${g.id}-${r}"></span></div>
+     ${g.受益人.filter((b) => b.順位 === r).map((b) => benHtml(g, b, g.受益人.indexOf(b))).join("")}</div>`).join("")
+     + `<div class="newrank" data-g="${g.id}" data-newrank="${(ranks.at(-1) || 0) + 1}">放到這裡：新的第 ${(ranks.at(-1) || 0) + 1} 順位</div>`;
+  }
+  body = `<div class="bar" style="margin:6px 0 8px">${seg}<span class="note" style="margin:0">${g.方式==="順位"?"按住 ≡ 拖曳可調整順位；同一順位多人要填比例":"表單會勾「均分」"}</span></div>
+   <div class="list" data-g="${g.id}">${list || '<p class="note">還沒有受益人。</p>'}</div>
+   <button type="button" class="ghost" data-act="add" data-g="${g.id}">＋ 新增受益人</button>`;
+ }
+ return `<div class="grp" data-gid="${g.id}">
+  <div class="grp-head"><span class="grp-title">第 ${gi + 1} 組受益人</span>
+   ${groups.length > 1 ? `<button type="button" class="link danger" data-act="delgroup" data-g="${g.id}">刪除這組</button>` : ""}</div>
+  <div class="kinds">${kinds}</div>${body}</div>`;
+}
+function benHtml(g, b, i) {
+ const ord = ordered(g), pos = ord.indexOf(b);
+ const rel = RELS.includes(b.關係) || b.關係 === "其他" || !b.關係 ? b.關係 : "其他";
+ const bt = BC.parseBirth(b.生日);
+ const showWhy = g.種類.includes("身故") && b.關係 && !BC.isDirect(relOf(b));
+ const n = g.方式 === "順位" ? rankCount(g, b.順位) : 0;
+ const maxR = Math.max(0, ...g.受益人.map((x) => x.順位));
+ return `<div class="ben" data-b="${b.id}" data-g="${g.id}">
+  <div class="ben-head">
+   ${g.方式 === "順位" ? `<span class="handle" data-handle="${b.id}" title="按住拖曳調整順位" aria-hidden="true">≡</span>` : ""}
+   <span class="who">${esc(b.姓名) || "受益人 " + (pos + 1)}</span>
+   ${g.方式 === "順位" ? `<label class="f" style="flex-direction:row;align-items:center;gap:6px">順位<select data-f="moveRank" data-b="${b.id}" style="width:auto;min-height:36px;padding:4px 8px">${
+     Array.from({length:maxR}, (_, k) => `<option value="${k+1}" ${b.順位===k+1?"selected":""}>第 ${k+1}</option>`).join("")}<option value="new">新順位</option></select></label>` : ""}
+   <button type="button" class="link danger" data-act="del" data-b="${b.id}">刪除</button>
+  </div>
+  <div class="grid">
+   ${g.方式 === "順位" && n >= 2 ? `<label class="f">比例（同順位加總 100%）<span class="pct"><input type="number" min="1" max="100" step="1" data-f="比例" data-b="${b.id}" value="${esc(b.比例)}" class="${b.待填 || !b.比例 ? "bad" : ""}">%</span>${b.待填 ? '<span class="badt">順位有變動，請重新輸入</span>' : ""}</label>` : ""}
+   <label class="f">姓名<input type="text" data-f="姓名" data-b="${b.id}" value="${esc(b.姓名)}"></label>
+   <label class="f">生日 <span class="parsed" id="bt-${b.id}">${bt ? `民國${bt.y}年${bt.m}月${bt.d}日` : ""}</span><input type="text" data-f="生日" data-b="${b.id}" value="${esc(b.生日)}" placeholder="75/03/12 或 1986/03/12" inputmode="numeric"></label>
+   <label class="f">身分證字號<input type="text" data-f="身分證字號" data-b="${b.id}" value="${esc(b.身分證字號)}" maxlength="10" style="text-transform:uppercase"></label>
+   <label class="f">與被保險人關係<select data-f="關係" data-b="${b.id}"><option value="">請選擇</option>${RELS.map((r) => `<option ${rel===r?"selected":""}>${r}</option>`).join("")}<option value="其他" ${rel==="其他"?"selected":""}>其他（自填）</option></select></label>
+   ${rel === "其他" ? `<label class="f">關係（自填）<input type="text" data-f="關係其他" data-b="${b.id}" value="${esc(b.關係其他 || (RELS.includes(b.關係)||b.關係==="其他" ? "" : b.關係))}" placeholder="例如 叔叔、朋友"></label>` : ""}
+   <label class="f">國籍<select data-f="國籍" data-b="${b.id}"><option ${b.國籍!=="其他"?"selected":""}>中華民國</option><option ${b.國籍==="其他"?"selected":""}>其他</option></select></label>
+   ${b.國籍 === "其他" ? `<label class="f">國籍名稱<input type="text" data-f="國籍其他" data-b="${b.id}" value="${esc(b.國籍其他)}"></label>` : ""}
+   <label class="f">電話<input type="tel" data-f="電話" data-b="${b.id}" value="${esc(b.電話)}"></label>
+   <label class="f full">地址<input type="text" data-f="地址" data-b="${b.id}" value="${esc(b.地址)}" placeholder="含郵遞區號"></label>
+   <div class="full bar"><button type="button" class="small" data-act="copy" data-b="${b.id}">${pos === 0 ? "複製要保人地址、電話" : "複製前一位地址、電話"}</button></div>
+   ${showWhy ? `<label class="f full">非配偶／直系血親／法定繼承人，指定原因<input type="text" data-f="原因" data-b="${b.id}" value="${esc(b.原因)}" placeholder="例如 無其他親屬"></label>` : ""}
+   ${isLive(g) ? `<label class="f">匯款銀行<input type="text" data-f="銀行" data-b="${b.id}" value="${esc(b.銀行)}"></label>
+     <label class="f">分行<input type="text" data-f="分行" data-b="${b.id}" value="${esc(b.分行)}"></label>
+     <label class="f">帳號<input type="text" data-f="帳號" data-b="${b.id}" value="${esc(b.帳號)}" inputmode="numeric"></label>` : ""}
+   <label class="f">E-mail <small>凱基用</small><input type="email" data-f="Email" data-b="${b.id}" value="${esc(b.Email)}" style="text-transform:none"></label>
+  </div>
+ </div>`;
+}
+function updateSums(g) {
+ if (g.方式 !== "順位") return;
+ const ranks = [...new Set(g.受益人.map((b) => b.順位))];
+ for (const r of ranks) {
+  const el = $(`sum-${g.id}-${r}`); if (!el) continue;
+  const ms = g.受益人.filter((b) => b.順位 === r);
+  if (ms.length < 2) { el.className = "sum ok"; el.textContent = "1 人，100%"; continue; }
+  const s = ms.reduce((a, b) => a + (Number(b.比例) || 0), 0);
+  const empty = ms.some((b) => !b.比例);
+  el.className = "sum " + (s === 100 && !empty ? "ok" : "bad");
+  el.textContent = s === 100 && !empty ? `${ms.length} 人，合計 100% ✓` : `${ms.length} 人，合計 ${s}%${s < 100 ? `，還差 ${100 - s}%` : s > 100 ? `，多了 ${s - 100}%` : ""}${empty ? "（有比例沒填）" : ""}`;
+ }
+}
+const findBen = (id) => { for (const g of groups) { const b = g.受益人.find((x) => x.id === +id); if (b) return [g, b]; } return [null, null]; };
+const findGroup = (id) => groups.find((g) => g.id === +id);
+
+/* 移動受益人到某順位（或新順位）：影響到的順位比例清空重填 */
+function moveTo(g, b, target, beforeId) {
+ const from = b.順位;
+ const mates = g.受益人.filter((x) => x !== b && x.順位 === from);
+ const sameRank = target.newRank == null && target.rank === from;
+ if (target.newRank != null) {
+  const k = target.newRank;
+  g.受益人.forEach((x) => { if (x !== b && x.順位 >= k) x.順位 += 1; });
+  b.順位 = k;
+ } else b.順位 = target.rank;
+ // 放到指定位置（同順位內的先後）
+ g.受益人.splice(g.受益人.indexOf(b), 1);
+ const bi = beforeId ? g.受益人.findIndex((x) => x.id === beforeId) : -1;
+ if (bi >= 0) g.受益人.splice(bi, 0, b); else g.受益人.push(b);
+ normRanks(g);
+ if (sameRank) return; // 只是同順位內換位置，比例不變
+ // 移出的順位、移入的順位：比例都要重新輸入
+ const affected = new Set([b.順位, ...mates.map((x) => x.順位)]);
+ g.受益人.forEach((x) => {
+  if (!affected.has(x.順位)) return;
+  x.比例 = ""; x.待填 = rankCount(g, x.順位) >= 2;
+ });
+}
+
+/* ---------- 事件 ---------- */
+$("groups").addEventListener("input", (e) => {
+ const t = e.target, f = t.dataset.f; if (!f || !t.dataset.b || f === "moveRank") return;
+ const [g, b] = findBen(t.dataset.b); if (!b) return;
+ b[f] = f === "身分證字號" ? t.value.toUpperCase().trim() : t.value;
+ if (f === "比例") { b.待填 = false; t.classList.toggle("bad", !t.value); updateSums(g); }
+ if (f === "姓名") t.closest(".ben").querySelector(".who").textContent = t.value || "受益人";
+ if (f === "生日") { const bt = BC.parseBirth(t.value); $("bt-" + b.id).textContent = bt ? `民國${bt.y}年${bt.m}月${bt.d}日` : (t.value ? "看不懂，請用 75/03/12" : ""); }
+ precheckSoon();
+});
+$("groups").addEventListener("change", (e) => {
+ const t = e.target;
+ if (t.dataset.kind) {
+  const g = findGroup(t.dataset.g);
+  g.種類 = KINDS.map(([k]) => k).filter((k) => k === t.dataset.kind ? t.checked : g.種類.includes(k));
+  renderGroups(); return;
+ }
+ const f = t.dataset.f; if (!f) return;
+ const [g, b] = findBen(t.dataset.b); if (!b) return;
+ if (f === "關係" || f === "國籍") { b[f] = t.value; if (f === "關係" && t.value !== "其他") b.關係其他 = ""; renderGroups(); return; }
+ if (f === "moveRank") { moveTo(g, b, t.value === "new" ? {newRank: Math.max(...g.受益人.map((x) => x.順位)) + 1} : {rank: +t.value}); renderGroups(); }
+});
+$("groups").addEventListener("click", (e) => {
+ const t = e.target.closest("button[data-act]"); if (!t) return;
+ const act = t.dataset.act;
+ if (act === "mode") {
+  const g = findGroup(t.dataset.g), m = t.dataset.v;
+  if (g.方式 !== m) {
+   if (m === "順位") g.受益人.forEach((b, i) => { b.順位 = i + 1; b.比例 = ""; b.待填 = false; });
+   g.方式 = m;
+   if (!g.受益人.length) g.受益人.push(newBen(1));
+  }
+  renderGroups();
+ } else if (act === "add") {
+  const g = findGroup(t.dataset.g);
+  const r = g.方式 === "順位" ? Math.max(0, ...g.受益人.map((b) => b.順位)) + 1 : 1;
+  const nb = newBen(r); g.受益人.push(nb); renderGroups();
+  document.querySelector(`[data-f="姓名"][data-b="${nb.id}"]`)?.focus();
+ } else if (act === "del") {
+  const [g, b] = findBen(t.dataset.b);
+  if ((b.姓名 || b.身分證字號) && !confirm(`刪除受益人「${b.姓名 || ""}」？`)) return;
+  const r = b.順位; g.受益人.splice(g.受益人.indexOf(b), 1);
+  if (g.方式 === "順位") { g.受益人.filter((x) => x.順位 === r).forEach((x) => { x.比例 = ""; x.待填 = rankCount(g, r) >= 2; }); normRanks(g); }
+  renderGroups();
+ } else if (act === "copy") {
+  const [g, b] = findBen(t.dataset.b);
+  const ord = ordered(g), pos = ord.indexOf(b);
+  const src = pos === 0 ? {地址: $("paddr").value.trim(), 電話: $("ptel").value.trim()} : ord[pos - 1];
+  if (!src.地址 && !src.電話) { $("status").textContent = pos === 0 ? "要保人的住址、電話還沒填。" : "前一位沒有地址、電話可以複製。"; return; }
+  b.地址 = src.地址 || ""; b.電話 = src.電話 || "";
+  const card = t.closest(".ben");
+  card.querySelector('[data-f="地址"]').value = b.地址; card.querySelector('[data-f="電話"]').value = b.電話;
+  $("status").textContent = "";
+ } else if (act === "delgroup") {
+  const g = findGroup(t.dataset.g);
+  if (g.受益人.some((b) => b.姓名) && !confirm("刪除這一組受益人？")) return;
+  groups = groups.filter((x) => x !== g); renderGroups();
+ }
+});
+$("addGroup").addEventListener("click", () => {
+ const used = usedKinds(null), free = KINDS.map(([k]) => k).filter((k) => !used.has(k));
+ groups.push(newGroup(free.slice(0, 1))); renderGroups();
+ document.querySelector(".grp:last-child")?.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+});
+
+/* ---------- 拖曳（滑鼠、觸控都可以） ---------- */
+let drag = null;
+$("groups").addEventListener("pointerdown", (e) => {
+ const h = e.target.closest("[data-handle]"); if (!h) return;
+ e.preventDefault();
+ const card = h.closest(".ben"), [g, b] = findBen(card.dataset.b), r = card.getBoundingClientRect();
+ const fl = card.cloneNode(true); fl.classList.add("floating"); fl.style.width = r.width + "px"; fl.style.left = r.left + "px"; fl.style.top = r.top + "px";
+ document.body.appendChild(fl); card.classList.add("ghost");
+ const grpEl = card.closest(".grp"); grpEl.classList.add("dragging-on");
+ const line = document.createElement("div"); line.className = "drop-line";
+ drag = {g, b, card, fl, grpEl, line, dx: e.clientX - r.left, dy: e.clientY - r.top, target: null, before: null, pid: e.pointerId};
+ h.setPointerCapture?.(e.pointerId);
+});
+function dragMove(e) {
+ if (!drag || e.pointerId !== drag.pid) return;
+ e.preventDefault();
+ drag.fl.style.left = e.clientX - drag.dx + "px"; drag.fl.style.top = e.clientY - drag.dy + "px";
+ if (e.clientY < 60) scrollBy(0, -12); else if (e.clientY > innerHeight - 60) scrollBy(0, 12);
+ drag.grpEl.querySelectorAll(".hover").forEach((x) => x.classList.remove("hover"));
+ drag.line.remove(); drag.target = null; drag.before = null;
+ const el = document.elementFromPoint(e.clientX, e.clientY);
+ const nr = el?.closest(".newrank"), rk = el?.closest(".rank");
+ if (nr && drag.grpEl.contains(nr)) { nr.classList.add("hover"); drag.target = {newRank: +nr.dataset.newrank}; }
+ else if (rk && drag.grpEl.contains(rk)) {
+  rk.classList.add("hover"); drag.target = {rank: +rk.dataset.rank};
+  const cards = [...rk.querySelectorAll(".ben")].filter((c) => c !== drag.card);
+  const nxt = cards.find((c) => { const rr = c.getBoundingClientRect(); return e.clientY < rr.top + rr.height / 2; });
+  drag.before = nxt ? +nxt.dataset.b : null;
+  if (nxt) rk.insertBefore(drag.line, nxt); else rk.appendChild(drag.line);
+ }
+}
+function dragEnd(e) {
+ if (!drag || (e && e.pointerId !== drag.pid)) return;
+ const d = drag; drag = null;
+ d.fl.remove(); d.line.remove(); d.card.classList.remove("ghost"); d.grpEl.classList.remove("dragging-on");
+ if (d.target && !(d.target.rank === d.b.順位 && d.before === null && rankCount(d.g, d.b.順位) === 1)) moveTo(d.g, d.b, d.target, d.before);
+ renderGroups();
+}
+addEventListener("pointermove", dragMove, {passive: false});
+addEventListener("pointerup", dragEnd);
+addEventListener("pointercancel", dragEnd);
+
+/* ---------- 保險公司 ---------- */
+const coHtml = (c) => `
+ <div class="co" id="co-${c.k}">
+  <div class="co-head"><label class="chk"><input type="checkbox" data-k="${c.k}" data-c="on">${c.n}</label><span class="pages">${c.p}</span></div>
+  <div class="co-body">
+   <label class="f">保單號碼<input type="text" data-k="${c.k}" data-c="pol"></label>
+   <label class="f">被保險人${c.ins ? "" : "（表單無此欄）"}<input type="text" data-k="${c.k}" data-c="ins" ${c.ins ? "" : "disabled"}></label>
+   ${c.k === "國泰" ? `<label class="chk full" style="grid-column:1/-1"><input type="checkbox" data-k="國泰" data-c="gb">原國寶／幸福保單（加附「保經代專用委託書」）</label>
+   <p class="note" style="grid-column:1/-1;margin:0">國泰表格每種保險金只有一列，受益人聯絡電話、地址與多出的受益人會印在附件「受益人聯絡電話、住(居)所地址」。</p>` : ""}
+  </div>
+ </div>`;
+$("cos").innerHTML = CO.filter((c) => !c.x).map(coHtml).join("");
+$("cosX").innerHTML = CO.filter((c) => c.x).map(coHtml).join("");
+const cf = (k, f) => document.querySelector(`[data-k="${k}"][data-c="${f}"]`);
+document.querySelectorAll('[data-c="on"]').forEach((el) => el.addEventListener("change", () => { $("co-" + el.dataset.k).classList.toggle("on", el.checked); precheckSoon(); }));
+
+/* ---------- 畫面 <-> 資料 ---------- */
+function toCase() {
+ const g = (id) => $(id).value.trim();
+ const cs = {
+  要保人: {姓名: g("name"), 身分證字號: g("idno").toUpperCase(), 地址: g("paddr"), 電話: g("ptel")},
+  業務員: {姓名: g("spName"), 登錄字號: g("spNo"), 電話: g("spTel"), Email: g("spMail")},
+  受益人組: groups.map((gr) => ({種類: gr.種類.slice(), 方式: gr.方式 || "均分",
+   受益人: ordered(gr).map((b) => ({姓名: b.姓名.trim(), 生日: b.生日.trim(), 身分證字號: b.身分證字號.trim(), 關係: relOf(b).trim(),
+    國籍: b.國籍, 國籍其他: b.國籍其他.trim(), 電話: b.電話.trim(), 地址: b.地址.trim(), 原因: b.原因.trim(), Email: b.Email.trim(),
+    ...(isLive(gr) ? {銀行: b.銀行.trim(), 分行: b.分行.trim(), 帳號: b.帳號.trim()} : {}),
+    ...(gr.方式 === "順位" ? {順位: b.順位, 比例: rankCount(gr, b.順位) >= 2 ? (b.比例 === "" ? "" : Number(b.比例)) : 100} : {})}))})),
+  保單: []};
+ for (const c of CO) {
+  if (!cf(c.k, "on").checked) continue;
+  const e = {公司: c.k, 保單號碼: cf(c.k, "pol").value.trim()};
+  if (c.ins) e.被保險人 = cf(c.k, "ins").value.trim();
+  if (c.k === "國泰") e.原國寶幸福 = cf("國泰", "gb").checked;
+  cs.保單.push(e);
+ }
+ return cs;
+}
+function fromCase(cs) {
+ clearForm(false);
+ const w = cs.要保人 || {}, sp = cs.業務員;
+ $("name").value = w.姓名 || ""; $("idno").value = w.身分證字號 || ""; $("paddr").value = w.地址 || ""; $("ptel").value = w.電話 || "";
+ if (sp) { $("spName").value = sp.姓名 || ""; $("spNo").value = sp.登錄字號 || ""; $("spTel").value = sp.電話 || ""; $("spMail").value = sp.Email || ""; saveSp(); }
+ groups = (cs.受益人組 || []).map((gr) => {
+  const g = newGroup((gr.種類 || []).filter((k) => BC.KINDS.includes(k)));
+  g.方式 = gr.方式 === "順位" ? "順位" : "均分";
+  g.受益人 = (gr.受益人 || []).map((b, i) => {
+   const nb = Object.assign(newBen(b.順位 || i + 1), b, {id: nid()});
+   if (b.關係 && !RELS.includes(b.關係)) { nb.關係 = "其他"; nb.關係其他 = b.關係; }
+   nb.國籍 = b.國籍 && b.國籍 !== "中華民國" ? "其他" : "中華民國";
+   if (b.國籍 && b.國籍 !== "中華民國" && b.國籍 !== "其他" && !b.國籍其他) nb.國籍其他 = b.國籍;
+   nb.比例 = b.比例 === undefined || b.比例 === "" ? "" : String(b.比例);
+   for (const k of ["姓名","生日","身分證字號","電話","地址","原因","Email","銀行","分行","帳號","國籍其他","關係其他"]) nb[k] = String(nb[k] ?? "");
+   return nb;
+  });
+  if (g.方式 === "順位") normRanks(g);
+  return g;
+ });
+ if (!groups.length) groups = [newGroup(["身故"])];
+ for (const e of cs.保單 || []) {
+  const k = BC.ALIASES[e.公司]; if (!k || !cf(k, "on")) continue;
+  cf(k, "on").checked = true; $("co-" + k).classList.add("on");
+  cf(k, "pol").value = e.保單號碼 || "";
+  if (cf(k, "ins") && !cf(k, "ins").disabled) cf(k, "ins").value = e.被保險人 || "";
+  if (k === "國泰") cf(k, "gb").checked = !!e.原國寶幸福;
+ }
+ renderGroups();
+}
+const SPK = "受益人變更.業務員", OLD = "個資修改.業務員";
+function saveSp() { try { localStorage.setItem(SPK, JSON.stringify({name:$("spName").value, no:$("spNo").value, tel:$("spTel").value, mail:$("spMail").value})); } catch (e) {} }
+function loadSp() {
+ try {
+  const d = JSON.parse(localStorage.getItem(SPK) || "null") || JSON.parse(localStorage.getItem(OLD) || "null");
+  if (d) { $("spName").value = d.name || ""; $("spNo").value = d.no || ""; $("spTel").value = d.tel || ""; $("spMail").value = d.mail || ""; }
+ } catch (e) {}
+}
+["spName","spNo","spTel","spMail"].forEach((id) => $(id).addEventListener("input", saveSp));
+function clearForm(render = true) {
+ ["name","idno","paddr","ptel"].forEach((id) => ($(id).value = ""));
+ groups = [newGroup(["身故"])];
+ for (const c of CO) {
+  cf(c.k, "on").checked = false; $("co-" + c.k).classList.remove("on");
+  cf(c.k, "pol").value = ""; if (cf(c.k, "ins")) cf(c.k, "ins").value = "";
+  if (c.k === "國泰") cf(c.k, "gb").checked = false;
+ }
+ if (render) renderGroups();
+}
+
+/* ---------- 即時檢查 ---------- */
+let pcT;
+const precheckSoon = () => { clearTimeout(pcT); pcT = setTimeout(precheck, 400); };
+function precheck() {
+ const cs = toCase(), w = BC.check(cs).filter((m) => !/沒有生日|沒有身分證字號|沒有填與被保險人關係|沒有姓名|還沒有受益人/.test(m) || $("go").dataset.tried);
+ if (groups.some((g) => !g.方式)) w.unshift("受益人：請先選「均分」或「順位」");
+ $("precheck").innerHTML = w.length ? "<b>請確認</b><br>" + w.map(esc).join("<br>") : "";
+}
+
+/* ---------- 資源載入 ---------- */
+const cache = {};
+const getBytes = (url) => (cache[url] ||= fetch(url).then((r) => { if (!r.ok) throw new Error(url + " 載入失敗"); return r.arrayBuffer(); }));
+const layoutP = fetch("benef-layout.json").then((r) => r.json());
+getBytes("font.ttf").catch(() => {});
+
+/* ---------- 下載 ---------- */
+let dl = null;
+(async () => { try { dl = await window.claude?.use?.("downloads"); } catch (e) { dl = null; } dlNoteUpdate(); })();
+const inClaude = !!window.claude;
+function dlNoteUpdate() {
+ $("dlNote").textContent = (inClaude && !dl) ? "這個檢視畫面無法下載檔案。請在 claude.ai 開啟這個頁面再下載。" : "";
+ $("dlOne").disabled = $("dlAll").disabled = (inClaude && !dl) || !results.length;
+}
+function browserSave(filename, data) {
+ const blob = data instanceof Blob ? data : new Blob([data], {type: filename.endsWith(".json") ? "application/json" : filename.endsWith(".zip") ? "application/zip" : "application/pdf"});
+ const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
+ document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+ $("status").textContent = "已下載：" + filename;
+}
+async function save(filename, data) {
+ if (!inClaude) { browserSave(filename, data); return; }
+ if (!dl) { dlNoteUpdate(); return; }
+ try { await dl.save({filename, data}); $("status").textContent = "已下載：" + filename; }
+ catch (e) {
+  const m = {declined:"已取消下載。", rate_limited:"上一個下載還沒結束，請稍等再按一次。", host_unavailable:"這個 App 無法存檔，請改用電腦瀏覽器開啟。"};
+  $("status").textContent = m[e?.code] || ("下載失敗：" + (e?.message || e?.code || e));
+ }
+}
+
+/* ---------- 產生 ---------- */
+let results = [], cur = 0, curPage = 1, pdfDoc = null;
+pdfjsLib.GlobalWorkerOptions.workerSrc = "lib/pdf.worker.min.js";
+$("f").addEventListener("submit", async (ev) => {
+ ev.preventDefault();
+ $("go").dataset.tried = "1"; precheck();
+ if (groups.some((g) => !g.方式)) { $("status").textContent = "請先選受益人的分配方式（均分或順位）。"; return; }
+ if (!groups.some((g) => g.受益人.length && g.種類.length)) { $("status").textContent = "請至少輸入一位受益人並勾選保險金種類。"; return; }
+ const cs = toCase();
+ if (!cs.保單.length) { $("status").textContent = "請至少勾選一家保險公司。"; return; }
+ $("go").disabled = true; $("status").textContent = "產生中…（第一次要載入字型，約數秒）";
+ try {
+  const [L, fontBytes] = await Promise.all([layoutP, getBytes("font.ttf")]);
+  const common = BC.check(cs);
+  const out = [];
+  for (const e of cs.保單) {
+   const CL = L.公司[BC.ALIASES[e.公司]];
+   const [formBytes, authBytes] = await Promise.all([getBytes(CL.表單), CL.委託書 && e.原國寶幸福 ? getBytes(CL.委託書) : null]);
+   const r = await BC.fillOne(cs, e, L, {PDFLib, fontkit, formBytes: formBytes.slice(0), fontBytes: fontBytes.slice(0), authBytes: authBytes ? authBytes.slice(0) : null});
+   out.push(r);
+  }
+  results = out; cur = 0;
+  renderTabs(); await show(0);
+  if (window.innerWidth <= 980) document.querySelector(".viewer").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  const nw = out.reduce((a, r) => a + r.warn.length, 0) + common.length;
+  $("status").innerHTML = `完成 ${out.length} 份。` + (nw ? `<span class="badt">有 ${nw} 個提醒，請看提醒。</span>` : '<span class="oknote">沒有警告。</span>') + " 列印前請再看一眼。";
+ } catch (err) {
+  console.error(err); $("status").textContent = "產生失敗：" + (err.message || err);
+ } finally { $("go").disabled = false; dlNoteUpdate(); }
+});
+function renderTabs() {
+ $("tabs").innerHTML = results.map((r, i) => `<button type="button" class="tab" role="tab" data-i="${i}" aria-selected="${i===cur}">${esc(r.全名)}${r.warn.length ? " ⚠" : ""}</button>`).join("");
+ $("pager").hidden = !results.length;
+}
+$("tabs").addEventListener("click", (e) => { const b = e.target.closest(".tab"); if (b) show(+b.dataset.i); });
+async function show(i) {
+ cur = i; curPage = 1;
+ document.querySelectorAll(".tab").forEach((t) => t.setAttribute("aria-selected", String(+t.dataset.i === i)));
+ const r = results[i];
+ $("warns").innerHTML = r.warn.length ? "<b>提醒</b><br>" + r.warn.map(esc).join("<br>") : "";
+ pdfDoc = await pdfjsLib.getDocument({data: r.bytes.slice(0)}).promise;
+ await drawPage();
+}
+async function drawPage() {
+ const page = await pdfDoc.getPage(curPage);
+ const sheet = $("sheet"), w = Math.max(320, sheet.clientWidth);
+ const vp0 = page.getViewport({scale: 1}), dpr = Math.min(window.devicePixelRatio || 1, 2);
+ const vp = page.getViewport({scale: (w / vp0.width) * dpr});
+ const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+ await page.render({canvasContext: c.getContext("2d"), viewport: vp}).promise;
+ sheet.replaceChildren(c);
+ $("pageNo").textContent = `第 ${curPage} / ${pdfDoc.numPages} 頁`;
+ $("prev").disabled = curPage <= 1; $("next").disabled = curPage >= pdfDoc.numPages;
+}
+$("prev").addEventListener("click", () => { if (curPage > 1) { curPage--; drawPage(); } });
+$("next").addEventListener("click", () => { if (pdfDoc && curPage < pdfDoc.numPages) { curPage++; drawPage(); } });
+let rsz; new ResizeObserver(() => { clearTimeout(rsz); rsz = setTimeout(() => pdfDoc && drawPage(), 200); }).observe($("sheet"));
+$("dlOne").addEventListener("click", () => results[cur] && save(results[cur].filename, results[cur].bytes.slice(0)));
+$("dlAll").addEventListener("click", async () => {
+ if (!results.length) return;
+ const z = new JSZip();
+ results.forEach((r) => z.file(r.filename, r.bytes));
+ z.file("填寫資料.json", JSON.stringify(toCase(), null, 1));
+ const blob = await z.generateAsync({type: "blob"});
+ save(`${$("name").value.trim() || "申請書"}-${BC.rocToday()}受益人變更.zip`, blob);
+});
+
+/* ---------- 檔案 ---------- */
+$("saveJson").addEventListener("click", () => save("填寫資料.json", JSON.stringify(toCase(), null, 1)));
+$("openJson").addEventListener("click", () => $("fileIn").click());
+$("fileIn").addEventListener("change", async () => {
+ const f = $("fileIn").files[0]; if (!f) return;
+ try { fromCase(JSON.parse(await f.text())); $("status").textContent = "已開啟：" + f.name; }
+ catch (e) { $("status").textContent = "這個檔案讀不懂：" + e.message; }
+ $("fileIn").value = "";
+});
+$("clear").addEventListener("click", () => { clearForm(); results = []; renderTabs(); pdfDoc = null; $("warns").innerHTML = ""; delete $("go").dataset.tried;
+ $("sheet").innerHTML = '<div class="empty">已清除。</div>'; $("status").textContent = ""; precheck(); dlNoteUpdate(); });
+$("sample").addEventListener("click", () => fromCase({
+ 要保人: {姓名: "王大明", 身分證字號: "A123456789", 地址: "320桃園市中壢區新興路102巷12號3樓", 電話: "0912345678"},
+ 受益人組: [
+  {種類: ["身故"], 方式: "順位", 受益人: [
+   {姓名: "王小美", 生日: "77/05/20", 身分證字號: "A223456789", 關係: "配偶", 電話: "0912345678", 地址: "320桃園市中壢區新興路102巷12號3樓", 順位: 1, 比例: 100},
+   {姓名: "王小華", 生日: "90/01/02", 身分證字號: "A134567890", 關係: "子女", 電話: "0912345678", 地址: "320桃園市中壢區新興路102巷12號3樓", 順位: 2, 比例: 50},
+   {姓名: "王小玉", 生日: "92/03/04", 身分證字號: "A245678901", 關係: "子女", 電話: "0912345678", 地址: "320桃園市中壢區新興路102巷12號3樓", 順位: 2, 比例: 50}]},
+  {種類: ["生存", "滿期", "祝壽"], 方式: "均分", 受益人: [
+   {姓名: "王大明", 生日: "65/07/08", 身分證字號: "A123456789", 關係: "本人", 電話: "0912345678", 地址: "320桃園市中壢區新興路102巷12號3樓", 銀行: "○○銀行", 分行: "中壢分行", 帳號: "000123456789"}]}],
+ 保單: [{公司: "台灣", 保單號碼: "0000012345"}, {公司: "凱基", 保單號碼: "A1234567890", 被保險人: "王大明"}, {公司: "國泰", 保單號碼: "1234567890", 原國寶幸福: true}]}));
+
+loadSp(); clearForm(); renderTabs(); dlNoteUpdate();
+}
+</script>
+</body>
+</html>
