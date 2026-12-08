@@ -13,8 +13,9 @@
     "全球": "全球", "全球人壽": "全球", "國華人壽": "全球",
     "遠雄": "遠雄", "遠雄人壽": "遠雄",
     "友邦": "友邦", "友邦人壽": "友邦", "AIA": "友邦",
+    "國泰": "國泰", "國泰人壽": "國泰", "國寶": "國泰", "幸福": "國泰",
   };
-  const COMPANIES = ["台灣", "凱基", "富邦", "安達", "全球", "遠雄", "友邦", "臺銀"];
+  const COMPANIES = ["台灣", "凱基", "富邦", "安達", "全球", "遠雄", "友邦", "臺銀", "國泰"];
 
   const ADDR_RE = new RegExp(
     "^(\\d{3}(?:-?\\d{2,3})?)?" +          // 1 郵遞區號
@@ -104,6 +105,8 @@
     const v = {}, warn = [];
     const pol = entry.保單號碼 || "";
     v.保單號碼 = Array.isArray(pol) ? pol.join("、") : String(pol);
+    const polList = (Array.isArray(pol) ? pol : String(pol).split(/[、,，]+/)).map((x) => String(x).trim()).filter(Boolean);
+    v.保單號碼首 = polList[0] || ""; v.其他保單號碼 = polList.slice(1).join("、");
     const who = cs.要保人 || {};
     v.要保人姓名 = who.姓名 || "";
     v.要保人身分證 = String(who.身分證字號 || "").trim().toUpperCase();
@@ -122,6 +125,7 @@
       if (!CL.號之分開 && addr.號之) v["住所.號"] = `${addr.號}之${addr.號之}`;
       if (!("住所.樓之" in CL.欄位) && addr.樓之) v["住所.樓"] = `${addr.樓}之${addr.樓之}`;
       v["住所.郵遞區號"] = (addr.郵遞區號 || "").replace(/\D/g, "");
+      v["住所.鄉鎮以下"] = addr._拆解失敗 ? "" : composeAddr(Object.assign({}, addr, { 縣市: "", 鄉鎮: "" }));
       if (!v["住所.郵遞區號"]) warn.push("地址沒有郵遞區號");
     }
     const [ha, hn] = splitPhone(ch.住家電話), [oa, on] = splitPhone(ch.公司電話);
@@ -153,6 +157,8 @@
     const hasAddr = !!addr, hasPhone = !!(hn || on || mob), hasMail = !!em, any = hasAddr || hasPhone || hasMail;
     if (!any) warn.push("沒有任何要變更的地址／電話／E-mail");
     const together = !!opt.一併變更所有保單;
+    v._條件 = { 一併: together, 個別: !together };
+    if (CL.僅住所 && (hasPhone || hasMail)) warn.push(`${CL.全名}這張申請書只能變更住所地址，電話／E-mail 沒有欄位，請另外辦理`);
     v["勾.項目1"] = any;
     v["勾.一併變更"] = any && together;
     v["勾.住所聯絡變更"] = hasAddr || hasPhone;
@@ -191,7 +197,8 @@
     const filled = [];
 
     for (const [name, spec] of Object.entries(F)) {
-      const val = vals[name];
+      if (spec.條件 && !(vals._條件 || {})[spec.條件]) continue;
+      const val = vals[spec.值 || name];
       if (!val) continue;
       const page = pages[spec.頁], H = page.getHeight();
       const text = (s, x, y, size) => page.drawText(s, { x, y: H - y, size, font, color });

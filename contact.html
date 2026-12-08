@@ -77,7 +77,7 @@ input[type=file]{display:none}
 <header>
  <div>
   <h1>個人資料修改申請書</h1>
-  <p class="sub">地址、電話、E-mail 只輸入一次，自動對好台灣、凱基、富邦、安達、全球、遠雄、友邦、臺銀八家申請書。資料只在你的瀏覽器處理，不會上傳。 ｜ <a href="index.html" style="color:var(--blue)">← 重新選擇變更項目</a></p>
+  <p class="sub">地址、電話、E-mail 只輸入一次，自動對好台灣、凱基、富邦、安達、全球、遠雄、友邦、臺銀、國泰九家申請書。資料只在你的瀏覽器處理，不會上傳。 ｜ <a href="index.html" style="color:var(--blue)">← 重新選擇變更項目</a></p>
  </div>
  <div class="top-actions">
   <button id="openJson" type="button">開啟填寫資料.json</button>
@@ -179,7 +179,7 @@ const CO = [
  {k:"台灣",n:"台灣人壽",p:"1 頁"},{k:"凱基",n:"凱基人壽",p:"2 頁"},
  {k:"富邦",n:"富邦人壽",p:"2 頁"},{k:"安達",n:"安達人壽",p:"2 頁"},
  {k:"全球",n:"全球人壽",p:"1 頁"},{k:"遠雄",n:"遠雄人壽",p:"2 頁"},{k:"友邦",n:"友邦人壽",p:"2 頁"},
- {k:"臺銀",n:"臺銀人壽",p:"3 頁",x:1}];
+ {k:"臺銀",n:"臺銀人壽",p:"3 頁",x:1},{k:"國泰",n:"國泰人壽",p:"1 頁（只能改住所地址）",x:1}];
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const PHONE = ["住家電話","公司電話","公司分機","行動電話"];
 
@@ -188,7 +188,7 @@ const coHtml = (c) => `
   <div class="co-head"><label class="chk"><input type="checkbox" data-k="${c.k}" data-f="on">${c.n}</label><span class="pages">${c.p}</span></div>
   <div class="co-body">
    <label class="f">保單號碼${c.k==="遠雄"?"（歸戶變更，適用所有保單，免填）":""}<input type="text" data-k="${c.k}" data-f="pol" ${c.k==="遠雄"?"disabled":""}></label>
-   <label class="f">被保險人${c.k==="富邦"||c.k==="遠雄"?"（表單無此欄）":""}<input type="text" data-k="${c.k}" data-f="ins" ${c.k==="富邦"||c.k==="遠雄"?"disabled":""}></label>
+   <label class="f">被保險人${["富邦","遠雄","國泰"].includes(c.k)?"（表單無此欄）":""}<input type="text" data-k="${c.k}" data-f="ins" ${["富邦","遠雄","國泰"].includes(c.k)?"disabled":""}></label>
    <div class="co-skip">這家要改：
     <label class="chk"><input type="checkbox" data-k="${c.k}" data-f="a" checked>地址</label>
     <label class="chk"><input type="checkbox" data-k="${c.k}" data-f="p" checked>電話</label>

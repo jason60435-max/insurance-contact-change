@@ -234,7 +234,7 @@ const CO = [
  {k:"安達",n:"安達人壽",p:"2 頁",ins:1},{k:"友邦",n:"友邦人壽",p:"3 頁"},{k:"遠雄",n:"遠雄人壽",p:"3 頁"},{k:"全球",n:"全球人壽",p:"2 頁"},
  {k:"國泰",n:"國泰人壽",p:"2 頁（超過 4 位加附件）",x:1},
  ...(BOTH ? [{k:"臺銀",n:"臺銀人壽",p:"只有個人資料",x:1,onlyC:1}] : [])];
-const PLAN = {台灣:"合併一份",凱基:"合併一份",富邦:"合併一份",友邦:"合併一份",遠雄:"合併一份",安達:"分開兩份",全球:"分開兩份",國泰:"只有受益人（地址表單未加入）",臺銀:"只有個人資料"};
+const PLAN = {台灣:"合併一份",凱基:"合併一份",富邦:"合併一份",友邦:"合併一份",遠雄:"合併一份",安達:"分開兩份",全球:"分開兩份",國泰:"分開兩份（地址表單只能改住所）",臺銀:"只有個人資料"};
 let uid = 0; const nid = () => ++uid;
 
 /* ---------- 狀態 ---------- */
@@ -487,7 +487,7 @@ const coHtml = (c) => `
    <label class="f">被保險人${c.ins ? "" : "（表單無此欄）"}<input type="text" data-k="${c.k}" data-c="ins" ${c.ins ? "" : "disabled"}></label>
    ${BOTH ? `<div class="bar" style="grid-column:1/-1;gap:2px 16px;font-size:14px;color:var(--mute)">這家要改：
     ${c.onlyC ? "" : `<label class="chk" style="font-size:14px"><input type="checkbox" data-k="${c.k}" data-c="sb" checked>受益人</label>`}
-    ${c.k === "國泰" ? "" : ["a:地址","p:電話","e:E-mail"].map((x) => `<label class="chk" style="font-size:14px"><input type="checkbox" data-k="${c.k}" data-c="s${x[0]}" checked>${x.slice(2)}</label>`).join("")}</div>` : ""}
+    ${(c.k === "國泰" ? ["a:地址"] : ["a:地址","p:電話","e:E-mail"]).map((x) => `<label class="chk" style="font-size:14px"><input type="checkbox" data-k="${c.k}" data-c="s${x[0]}" checked>${x.slice(2)}</label>`).join("")}</div>` : ""}
    ${c.k === "國泰" ? `<label class="chk full" style="grid-column:1/-1"><input type="checkbox" data-k="國泰" data-c="gb">原國寶／幸福保單（加附「保經代專用委託書」）</label>
    <p class="note" style="grid-column:1/-1;margin:0">國泰表格四列共用：只勾要變更的保險金種類，受益人從第一列依序往下填；超過 4 位才加附「受益人聯絡電話、住(居)所地址填寫附件」。</p>` : ""}
   </div>
@@ -540,11 +540,9 @@ function toCase() {
   if (BOTH) {
    if (c.onlyC || !cf(c.k, "sb").checked) e.受益人 = false;
    const skip = [];
-   if (c.k !== "國泰") {
-    if (!cf(c.k, "sa").checked) skip.push("住所");
-    if (!cf(c.k, "sp").checked) skip.push(...CB.PHONE);
-    if (!cf(c.k, "se").checked) skip.push("E-mail");
-   }
+   if (!cf(c.k, "sa").checked) skip.push("住所");
+   if (c.k === "國泰" || !cf(c.k, "sp").checked) skip.push(...CB.PHONE);
+   if (c.k === "國泰" || !cf(c.k, "se").checked) skip.push("E-mail");
    if (skip.length) e.略過 = skip;
   }
   cs.保單.push(e);
@@ -582,7 +580,8 @@ function fromCase(cs) {
   if (BOTH) {
    if (cf(k, "sb")) cf(k, "sb").checked = e.受益人 !== false;
    const sk = e.略過 || [];
-   if (cf(k, "sa")) { cf(k, "sa").checked = !sk.includes("住所"); cf(k, "sp").checked = !CB.PHONE.some((x) => sk.includes(x)); cf(k, "se").checked = !sk.includes("E-mail"); }
+   if (cf(k, "sa")) cf(k, "sa").checked = !sk.includes("住所");
+   if (cf(k, "sp")) { cf(k, "sp").checked = !CB.PHONE.some((x) => sk.includes(x)); cf(k, "se").checked = !sk.includes("E-mail"); }
   }
  }
  if (BOTH) {
