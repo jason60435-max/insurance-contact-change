@@ -366,6 +366,8 @@
     let keepPages = CL.輸出頁.slice();
     if (CL.生存類頁 && !LIVE.some((k) => allKinds.has(k))) keepPages = keepPages.filter((p) => !CL.生存類頁.includes(p));
     if (CL.生存類頁 && !allKinds.has("身故") && key === "富邦") keepPages = keepPages.filter((p) => p !== 6);
+    for (const pg of entry.保留頁 || []) if (!keepPages.includes(pg)) keepPages.push(pg); // 合併表單：聯絡資料所在頁
+    keepPages.sort((x, y) => x - y);
     if (CL.其他頁 && v.其他 && !keepPages.includes(CL.其他頁)) keepPages = [...keepPages, CL.其他頁].sort((x, y) => x - y);
     const keep = new Set(keepPages.map((p) => p - 1));
     for (let i = P.pages.length - 1; i >= 0; i--) if (!keep.has(i)) doc.removePage(i);

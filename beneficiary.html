@@ -112,7 +112,7 @@ input[type=file]{display:none}
 <header>
  <div>
   <h1>受益人變更申請書</h1>
-  <p class="sub">受益人只輸入一次，套印到台灣、凱基、富邦、安達、友邦、遠雄、全球、國泰八家申請書。資料只在你的瀏覽器處理，不會上傳。 ｜ <a href="index.html">個人資料修改申請書 →</a></p>
+  <p class="sub">受益人只輸入一次，套印到台灣、凱基、富邦、安達、友邦、遠雄、全球、國泰八家申請書。資料只在你的瀏覽器處理，不會上傳。 ｜ <a href="index.html">← 重新選擇變更項目</a></p>
  </div>
  <div class="top-actions">
   <button id="openJson" type="button">開啟填寫資料.json</button>
@@ -144,6 +144,31 @@ input[type=file]{display:none}
    <label class="f">E-mail<input type="email" id="spMail" style="text-transform:none"></label>
   </div>
   <p class="note">單位代號依各保險公司自動帶入，不用填。</p>
+ </section>
+
+ <section class="card both-only" hidden>
+  <h2>變更後個人資料 <small>不改的留空</small></h2>
+  <div class="grid">
+   <label class="f full">住所（整串地址，含郵遞區號）<input type="text" id="addr" placeholder="320桃園市中壢區新興路102巷12號3樓"></label>
+   <div class="full" id="addrChips" aria-live="polite" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+   <label class="f">住家電話<input type="tel" id="home" placeholder="03-1234567"></label>
+   <label class="f">公司電話<input type="tel" id="office" placeholder="03-4593851"></label>
+   <label class="f">公司分機<input type="text" id="ext" inputmode="numeric"></label>
+   <label class="f">行動電話<input type="tel" id="mobile" placeholder="0912-345-678"></label>
+   <label class="f full">E-mail<input type="email" id="email" placeholder="name@gmail.com" style="text-transform:none"></label>
+  </div>
+ </section>
+
+ <section class="card both-only" hidden>
+  <h2>個人資料選項</h2>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+   <label class="chk"><input type="checkbox" id="o1" checked>一併變更所有保單</label>
+   <label class="chk"><input type="checkbox" id="o2" checked>收費地址同住所</label>
+   <label class="chk"><input type="checkbox" id="o3">戶籍地址同住所（凱基、安達）</label>
+   <label class="chk"><input type="checkbox" id="o4" checked>被保險人同一人一併變更（富邦）</label>
+   <label class="f">被保險人聯絡資料<select id="o5"><option value="">不填</option><option>同要保人</option></select></label>
+   <label class="f">電子通知<select id="o6"><option value="">不填</option><option>申請</option><option>取消</option></select></label>
+  </div>
  </section>
 
  <section class="card">
@@ -188,18 +213,28 @@ input[type=file]{display:none}
 <script src="lib/fontkit.umd.min.js"></script>
 <script src="lib/jszip.min.js"></script>
 <script src="lib/pdf.min.js"></script>
+<script src="fill-core.js"></script>
 <script src="benef-core.js"></script>
+<script src="combo.js"></script>
 <script>
 {
 const $ = (id) => document.getElementById(id);
-const BC = window.BenefCore;
+const BC = window.BenefCore, FC = window.FillCore, CB = window.Combo;
+const BOTH = new URLSearchParams(location.search).get("both") === "1";
+if (BOTH) {
+ document.title = "個人資料＋受益人變更申請書";
+ document.querySelector("h1").textContent = "個人資料＋受益人變更申請書";
+ document.querySelectorAll(".both-only").forEach((x) => (x.hidden = false));
+}
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KINDS = [["身故","身故"],["生存","生存／還本"],["滿期","滿期"],["祝壽","祝壽"]];
 const RELS = ["配偶","子女","父母","祖父母","孫子女","兄弟姊妹","本人","法定繼承人"];
 const CO = [
  {k:"台灣",n:"台灣人壽",p:"3–5 頁"},{k:"凱基",n:"凱基人壽",p:"3 頁",ins:1},{k:"富邦",n:"富邦人壽",p:"3–4 頁",ins:1},
  {k:"安達",n:"安達人壽",p:"2 頁",ins:1},{k:"友邦",n:"友邦人壽",p:"3 頁"},{k:"遠雄",n:"遠雄人壽",p:"3 頁"},{k:"全球",n:"全球人壽",p:"2 頁"},
- {k:"國泰",n:"國泰人壽",p:"2 頁（超過 4 位加附件）",x:1}];
+ {k:"國泰",n:"國泰人壽",p:"2 頁（超過 4 位加附件）",x:1},
+ ...(BOTH ? [{k:"臺銀",n:"臺銀人壽",p:"只有個人資料",x:1,onlyC:1}] : [])];
+const PLAN = {台灣:"合併一份",凱基:"合併一份",富邦:"合併一份",友邦:"合併一份",遠雄:"合併一份",安達:"分開兩份",全球:"分開兩份",國泰:"只有受益人（地址表單未加入）",臺銀:"只有個人資料"};
 let uid = 0; const nid = () => ++uid;
 
 /* ---------- 狀態 ---------- */
@@ -444,12 +479,15 @@ addEventListener("pointercancel", dragEnd);
 /* ---------- 保險公司 ---------- */
 const coHtml = (c) => `
  <div class="co" id="co-${c.k}">
-  <div class="co-head"><label class="chk"><input type="checkbox" data-k="${c.k}" data-c="on">${c.n}</label><span class="pages">${c.p}</span></div>
+  <div class="co-head"><label class="chk"><input type="checkbox" data-k="${c.k}" data-c="on">${c.n}</label><span class="pages">${BOTH ? PLAN[c.k] : c.p}</span></div>
   <div class="co-body">
    <div class="f" style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;color:var(--mute)">保單號碼</span>
     <div class="pols" data-k="${c.k}"><input type="text" data-k="${c.k}" data-c="pol" aria-label="${c.n}保單號碼"></div>
     <button type="button" class="link" data-addpol="${c.k}" style="align-self:flex-start">＋ 另一張保單</button></div>
    <label class="f">被保險人${c.ins ? "" : "（表單無此欄）"}<input type="text" data-k="${c.k}" data-c="ins" ${c.ins ? "" : "disabled"}></label>
+   ${BOTH ? `<div class="bar" style="grid-column:1/-1;gap:2px 16px;font-size:14px;color:var(--mute)">這家要改：
+    ${c.onlyC ? "" : `<label class="chk" style="font-size:14px"><input type="checkbox" data-k="${c.k}" data-c="sb" checked>受益人</label>`}
+    ${c.k === "國泰" ? "" : ["a:地址","p:電話","e:E-mail"].map((x) => `<label class="chk" style="font-size:14px"><input type="checkbox" data-k="${c.k}" data-c="s${x[0]}" checked>${x.slice(2)}</label>`).join("")}</div>` : ""}
    ${c.k === "國泰" ? `<label class="chk full" style="grid-column:1/-1"><input type="checkbox" data-k="國泰" data-c="gb">原國寶／幸福保單（加附「保經代專用委託書」）</label>
    <p class="note" style="grid-column:1/-1;margin:0">國泰表格四列共用：只勾要變更的保險金種類，受益人從第一列依序往下填；超過 4 位才加附「受益人聯絡電話、住(居)所地址填寫附件」。</p>` : ""}
   </div>
@@ -483,12 +521,32 @@ function toCase() {
     ...(isLive(gr) ? {銀行: b.銀行.trim(), 分行: b.分行.trim(), 帳號: b.帳號.trim()} : {}),
     ...(gr.方式 === "順位" ? {順位: b.順位, 比例: rankCount(gr, b.順位) >= 2 ? (b.比例 === "" ? "" : Number(b.比例)) : 100} : {})}))})),
   保單: []};
+ if (BOTH) {
+  const ch = {};
+  if (g("addr")) ch.住所 = g("addr");
+  [["home","住家電話"],["office","公司電話"],["ext","公司分機"],["mobile","行動電話"],["email","E-mail"]].forEach(([id,k]) => { if (g(id)) ch[k] = g(id); });
+  cs.變更內容 = ch;
+  cs.選項 = {一併變更所有保單:$("o1").checked, 收費地址同住所:$("o2").checked, 戶籍地址同住所:$("o3").checked,
+   被保險人同一人一併變更:$("o4").checked, 被保險人聯絡資料:$("o5").value, 電子通知:$("o6").value};
+  if (!cs.要保人.地址 && ch.住所) cs.要保人.地址 = ch.住所;
+  if (!cs.要保人.電話 && ch.行動電話) cs.要保人.電話 = ch.行動電話;
+ }
  for (const c of CO) {
   if (!cf(c.k, "on").checked) continue;
   const ps = polInputs(c.k).map((x) => x.value.trim()).filter(Boolean);
   const e = {公司: c.k, 保單號碼: ps.length > 1 ? ps : (ps[0] || "")};
   if (c.ins) e.被保險人 = cf(c.k, "ins").value.trim();
   if (c.k === "國泰") e.原國寶幸福 = cf("國泰", "gb").checked;
+  if (BOTH) {
+   if (c.onlyC || !cf(c.k, "sb").checked) e.受益人 = false;
+   const skip = [];
+   if (c.k !== "國泰") {
+    if (!cf(c.k, "sa").checked) skip.push("住所");
+    if (!cf(c.k, "sp").checked) skip.push(...CB.PHONE);
+    if (!cf(c.k, "se").checked) skip.push("E-mail");
+   }
+   if (skip.length) e.略過 = skip;
+  }
   cs.保單.push(e);
  }
  return cs;
@@ -521,6 +579,22 @@ function fromCase(cs) {
   setPols(k, Array.isArray(e.保單號碼) ? e.保單號碼 : String(e.保單號碼 || "").split(/[、,，]+/).map((x) => x.trim()).filter(Boolean));
   if (cf(k, "ins") && !cf(k, "ins").disabled) cf(k, "ins").value = e.被保險人 || "";
   if (k === "國泰") cf(k, "gb").checked = !!e.原國寶幸福;
+  if (BOTH) {
+   if (cf(k, "sb")) cf(k, "sb").checked = e.受益人 !== false;
+   const sk = e.略過 || [];
+   if (cf(k, "sa")) { cf(k, "sa").checked = !sk.includes("住所"); cf(k, "sp").checked = !CB.PHONE.some((x) => sk.includes(x)); cf(k, "se").checked = !sk.includes("E-mail"); }
+  }
+ }
+ if (BOTH) {
+  const ch = cs.變更內容 || {}, o = cs.選項 || {};
+  $("addr").value = typeof ch.住所 === "string" ? ch.住所 : ch.住所 ? (FC.parseAddr(ch.住所).郵遞區號 || "") + FC.parseAddr(ch.住所).全文 : "";
+  [["home","住家電話"],["office","公司電話"],["ext","公司分機"],["mobile","行動電話"],["email","E-mail"]].forEach(([id,k]) => ($(id).value = ch[k] || ""));
+  if ("一併變更所有保單" in o) $("o1").checked = !!o.一併變更所有保單;
+  if ("收費地址同住所" in o) $("o2").checked = !!o.收費地址同住所;
+  if ("戶籍地址同住所" in o) $("o3").checked = !!o.戶籍地址同住所;
+  if ("被保險人同一人一併變更" in o) $("o4").checked = !!o.被保險人同一人一併變更;
+  $("o5").value = o.被保險人聯絡資料 || ""; $("o6").value = o.電子通知 || "";
+  showAddr();
  }
  renderGroups();
 }
@@ -540,9 +614,27 @@ function clearForm(render = true) {
   cf(c.k, "on").checked = false; $("co-" + c.k).classList.remove("on");
   setPols(c.k, []); if (cf(c.k, "ins")) cf(c.k, "ins").value = "";
   if (c.k === "國泰") cf(c.k, "gb").checked = false;
+  document.querySelectorAll(`[data-k="${c.k}"][data-c^="s"]`).forEach((x) => (x.checked = true));
+ }
+ if (BOTH) {
+  ["addr","home","office","ext","mobile","email"].forEach((id) => ($(id).value = ""));
+  $("o1").checked = $("o2").checked = $("o4").checked = true; $("o3").checked = false; $("o5").value = $("o6").value = "";
+  showAddr();
  }
  if (render) renderGroups();
 }
+
+/* ---------- 地址即時拆解（合併模式） ---------- */
+function showAddr() {
+ if (!BOTH) return;
+ const a = $("addr").value.trim(), box = $("addrChips");
+ if (!a) { box.innerHTML = ""; return; }
+ const d = FC.parseAddr(a);
+ if (d._拆解失敗) { box.innerHTML = '<span class="badt">無法自動拆解：分欄位的申請書（凱基、富邦、遠雄）不會填地址，請檢查格式。</span>'; return; }
+ box.innerHTML = ["郵遞區號","縣市","鄉鎮","村里","鄰","路街","段","巷","弄","號","號之","樓","樓之","其他"].filter((k) => d[k]).map((k) => `<span class="chip"><b style="font-weight:500;color:var(--mute);margin-right:4px">${k}</b>${esc(d[k])}</span>`).join("")
+  + (d.郵遞區號 ? "" : '<span class="badt">沒有郵遞區號</span>');
+}
+if (BOTH) $("addr").addEventListener("input", showAddr);
 
 /* ---------- 即時檢查 ---------- */
 let pcT;
@@ -557,6 +649,8 @@ function precheck() {
 const cache = {};
 const getBytes = (url) => (cache[url] ||= fetch(url).then((r) => { if (!r.ok) throw new Error(url + " 載入失敗"); return r.arrayBuffer(); }));
 const layoutP = fetch("benef-layout.json").then((r) => r.json());
+const cLayoutP = BOTH ? fetch("layout.json").then((r) => r.json()) : null;
+const comboP = BOTH ? fetch("combo-layout.json").then((r) => r.json()) : null;
 getBytes("font.ttf").catch(() => {});
 
 /* ---------- 下載 ---------- */
@@ -589,16 +683,22 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = "lib/pdf.worker.min.js";
 $("f").addEventListener("submit", async (ev) => {
  ev.preventDefault();
  $("go").dataset.tried = "1"; precheck();
- if (groups.some((g) => !g.方式)) { $("status").textContent = "請先選受益人的分配方式（均分或順位）。"; return; }
- if (!groups.some((g) => g.受益人.length && g.種類.length)) { $("status").textContent = "請至少輸入一位受益人並勾選保險金種類。"; return; }
+ if (groups.some((g) => !g.方式 && g.種類.length) && (!BOTH || groups.some((g) => g.受益人.length))) { $("status").textContent = "請先選受益人的分配方式（均分或順位）。"; return; }
  const cs = toCase();
+ const benefNeeded = !BOTH || cs.保單.some((e) => e.受益人 !== false);
+ if (benefNeeded && !groups.some((g) => g.受益人.length && g.種類.length)) { $("status").textContent = "請至少輸入一位受益人並勾選保險金種類。"; return; }
+ if (BOTH && !Object.keys(cs.變更內容).length && !cs.保單.every((e) => e.受益人 !== false)) { $("status").textContent = "請輸入變更後的地址、電話或 E-mail。"; return; }
  if (!cs.保單.length) { $("status").textContent = "請至少勾選一家保險公司。"; return; }
  $("go").disabled = true; $("status").textContent = "產生中…（第一次要載入字型，約數秒）";
  try {
   const [L, fontBytes] = await Promise.all([layoutP, getBytes("font.ttf")]);
   const common = BC.check(cs);
   const out = [];
-  for (const e of cs.保單) {
+  if (BOTH) {
+   const [L0, CL0] = await Promise.all([cLayoutP, comboP]);
+   const deps = {PDFLib, fontkit, FC, BC, L: L0, BL: L, CL: CL0, fontBytes, getBytes};
+   for (const e of cs.保單) out.push(...await CB.fillCompany(cs, e, deps));
+  } else for (const e of cs.保單) {
    const CL = L.公司[BC.ALIASES[e.公司]];
    const [formBytes, authBytes, attachBytes] = await Promise.all([getBytes(CL.表單), CL.委託書 && e.原國寶幸福 ? getBytes(CL.委託書) : null, CL.附件 ? getBytes(CL.附件.表單) : null]);
    const r = await BC.fillOne(cs, e, L, {PDFLib, fontkit, formBytes: formBytes.slice(0), fontBytes: fontBytes.slice(0),
